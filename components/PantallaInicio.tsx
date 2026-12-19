@@ -9,7 +9,10 @@ export function PantallaInicio({ alEmpezar }: { alEmpezar: (practica: boolean) =
         <p>Nadie te va a cobrar nada sorpresa. Antes de mover tu plata, siempre te voy a preguntar.</p>
       </Guia>
       <button className="boton" onClick={() => alEmpezar(false)}>Empezar</button>
-      <button className="boton secundario" onClick={() => alEmpezar(true)}>Primero quiero practicar con plata de juguete</button>
+      <button className="boton secundario" onClick={() => alEmpezar(true)}>
+        Primero quiero practicar
+        <span className="subtitulo-boton">Modo práctica · sin plata real</span>
+      </button>
     </>
   );
 }

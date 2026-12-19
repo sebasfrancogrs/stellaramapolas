@@ -14,7 +14,7 @@ import { JuegoAprender } from "./JuegoAprender";
 import { pesosAUsdc, TRM_RESPALDO } from "@/lib/pesos";
 import { guardarDestino, leerDestino, type Destino, type Paso, type Resultado } from "@/lib/recorrido";
 
-const DESTINO_PRACTICA: Destino = { direccion: "GPRACTICA", billetera: "Billetera de juguete", creadaAqui: true };
+const DESTINO_PRACTICA: Destino = { direccion: "GPRACTICA", billetera: "Billetera de práctica", creadaAqui: true };
 
 export function Recorrido() {
   const [paso, setPaso] = useState<Paso>("inicio");
@@ -65,7 +65,7 @@ export function Recorrido() {
 
   return (
     <main>
-      {practica && <div className="franja-practica">🧸 Modo práctica: plata de juguete</div>}
+      {practica && <div className="franja-practica">🎓 Modo práctica: aquí no se mueve plata real</div>}
       <div className="fila" style={{ justifyContent: "space-between" }}>
         {enBilletera && <button onClick={() => setPaso("hub")} className="enlace">← Mi billetera</button>}
         {paso !== "inicio" && <button onClick={salir} className="enlace">Salir</button>}
