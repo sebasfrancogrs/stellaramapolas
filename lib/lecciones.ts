@@ -31,6 +31,14 @@ export const PREGUNTAS: Pregunta[] = [
     porQueNo: ["", "Para entrar a tu billetera se usa tu clave, no el QR. El QR solo sirve para recibir.", "El QR no da premios. Desconfía de quien te prometa premios con un QR."],
   },
   {
+    tema: "pedir",
+    pregunta: "Compartiste tu código para recibir por WhatsApp. ¿Alguien puede sacar plata de tu billetera con él?",
+    opciones: ["No: con ese código solo pueden enviarte plata", "Sí: con el código pueden sacar toda tu plata", "Sí, si además tienen tu QR"],
+    correcta: 0,
+    porque: "Tu código para recibir y tu QR solo sirven para que te paguen. Para sacar plata hace falta tu clave.",
+    porQueNo: ["", "Para sacar plata hace falta tu clave secreta, y esa no se comparte nunca.", "El QR lleva el mismo código para recibir: tampoco sirve para sacar plata."],
+  },
+  {
     tema: "enviar",
     pregunta: "Antes de tocar «Sí, enviar», ¿qué revisas?",
     opciones: ["A quién le envío y cuánto", "Nada, la app lo hace sola", "Que el celular tenga batería"],
@@ -47,6 +55,14 @@ export const PREGUNTAS: Pregunta[] = [
     porQueNo: ["", "La app no puede deshacer un envío: una vez confirmado, la plata ya está en la otra billetera.", "Aquí no hay un banco en el medio que pueda reversar el envío."],
   },
   {
+    tema: "enviar",
+    pregunta: "Pegaste el código de la persona, pero le falta una letra o tiene una mal escrita. ¿Qué pasa?",
+    opciones: ["La app no te deja seguir y te avisa que el código no está completo", "La plata le llega a otra persona", "La plata se pierde para siempre"],
+    correcta: 0,
+    porque: "Los códigos traen una comprobación: si falta o sobra una letra, la app lo nota y no envía. Ojo: si pegas un código completo de otra persona, sí le llega a ella. Compara siempre las primeras y las últimas letras.",
+    porQueNo: ["", "Un código incompleto o mal escrito no es válido, así que la app no envía nada.", "La app revisa el código antes de enviar: con un código malo, la plata no sale de tu billetera."],
+  },
+  {
     tema: "cambiar",
     pregunta: "Cambias dólares digitales a lumens y mañana valen menos. ¿Por qué?",
     opciones: ["Porque el precio de los lumens sube y baja", "Porque la app te cobró", "Porque se perdió la plata"],
@@ -61,6 +77,14 @@ export const PREGUNTAS: Pregunta[] = [
     correcta: 0,
     porque: "La app te muestra cuánto recibes antes de confirmar. Si no te gusta, no cambias.",
     porQueNo: ["", "El color del botón no dice nada del precio. Mira cuánto vas a recibir.", "Si no miras cuánto recibes, puedes cambiar a un precio que no te conviene."],
+  },
+  {
+    tema: "cambiar",
+    pregunta: "Mientras confirmas un cambio, el precio se mueve mucho. ¿Qué pasa?",
+    opciones: ["Si se mueve más de un 2 %, el cambio no se hace y tu plata queda como estaba", "Pierdes la plata", "La app pone la diferencia"],
+    correcta: 0,
+    porque: "La app pone un límite: si recibirías más de un 2 % menos de lo que te mostró, la red cancela el cambio y tu plata no se mueve.",
+    porQueNo: ["", "Tu plata no se pierde: si el precio se mueve demasiado, el cambio simplemente no se hace.", "La app no pone plata: protege tu cambio cancelándolo si el precio se mueve demasiado."],
   },
   ...MENSAJES.map((m) => ({
     tema: "estafas" as const,

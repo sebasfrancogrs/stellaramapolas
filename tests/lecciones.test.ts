@@ -54,3 +54,14 @@ describe("puntos y segundo intento", () => {
       q.opciones.forEach((_, o) => { if (o !== q.correcta) expect(q.porQueNo[o]?.length).toBeGreaterThan(10); });
   });
 });
+
+describe("preguntas por tema", () => {
+  it("pedir, enviar y cambiar tienen 3 preguntas; real o estafa tiene 4, con 2 reales", () => {
+    expect(preguntasDe("pedir")).toHaveLength(3);
+    expect(preguntasDe("enviar")).toHaveLength(3);
+    expect(preguntasDe("cambiar")).toHaveLength(3);
+    const estafas = preguntasDe("estafas");
+    expect(estafas).toHaveLength(4);
+    expect(estafas.filter((p) => p.correcta === 0)).toHaveLength(2);
+  });
+});

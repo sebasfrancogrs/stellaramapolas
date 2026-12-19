@@ -17,6 +17,11 @@ export const MENSAJES: Mensaje[] = [
     esEstafa: false,
     porque: "Es normal que la app te pida confirmar antes de mover tu plata, y lo hace dentro de la app, no por mensaje.",
   },
+  {
+    texto: "🌺 En la app, en «Recibir»: «Muéstrale este QR a quien te va a pagar, o compártele tu código.»",
+    esEstafa: false,
+    porque: "Es real: compartir tu código o tu QR para recibir es seguro, porque solo sirve para que te paguen. Lo que nunca se comparte es tu clave.",
+  },
 ];
 
 /** Cuántas respuestas fueron correctas. */
