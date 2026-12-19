@@ -69,10 +69,12 @@ export function Recorrido() {
   return (
     <main>
       {practica && <div className="franja-practica">🎓 Modo práctica: aquí no se mueve plata real</div>}
-      <div className="fila" style={{ justifyContent: "space-between" }}>
-        {enBilletera && <button onClick={() => setPaso("hub")} className="enlace">← Mi billetera</button>}
-        {paso !== "inicio" && <button onClick={salir} className="enlace">Salir</button>}
-      </div>
+      {paso !== "inicio" && (
+        <nav className="navegacion" aria-label="Navegación">
+          {enBilletera && <button onClick={() => setPaso("hub")} className="boton-nav">← Mi billetera</button>}
+          <button onClick={salir} className="boton-nav salir">Salir ✕</button>
+        </nav>
+      )}
       {paso === "inicio" && <PantallaInicio alEmpezar={empezar} />}
       {paso === "billetera" && <PantallaBilletera practica={practica} alElegir={elegirBilletera} />}
       {paso === "hub" && destino && <MiBilletera destino={destino} practica={practica} ir={setPaso} />}
