@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Guia } from "./Guia";
-import { enlaceCobro } from "@/lib/monedas";
+import { enlaceCobro, textoParaCompartir } from "@/lib/monedas";
 import type { Destino } from "@/lib/recorrido";
 
 export function PantallaRecibir({ destino }: { destino: Destino }) {
@@ -20,7 +20,7 @@ export function PantallaRecibir({ destino }: { destino: Destino }) {
   }
 
   async function compartir() {
-    const texto = `Para enviarme plata por Stellar usa este código: ${destino.direccion}`;
+    const texto = textoParaCompartir(destino.direccion);
     if (!navigator.share) return copiar();
     // Si el celular lo permite (WhatsApp, correo…), el QR va como imagen adjunta junto al código.
     const imagen = await imagenQr().catch(() => null);
@@ -43,7 +43,7 @@ export function PantallaRecibir({ destino }: { destino: Destino }) {
       <h1>📥 Recibir plata</h1>
       <Guia>
         <p>Muéstrale este QR a quien te va a pagar, o compártele tu código.</p>
-        <p>Tu código es como tu <strong>número de cuenta</strong>: se puede compartir. Tu <strong>clave</strong>, nunca.</p>
+        <p>Tu código es como tu <strong>número de cuenta</strong>: se puede compartir. Tu <strong>clave</strong>, <strong>¡NUNCA!</strong></p>
       </Guia>
       {valido ? (
         <>

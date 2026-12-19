@@ -74,7 +74,8 @@ export function PantallaEnviar({ practica }: { practica: boolean }) {
           <p className="chico">Vas a enviar</p>
           <p className="monto-grande">{formatearPesos(pesos!)}</p>
           <p><strong>A:</strong> {acortarDireccion(para.trim())}</p>
-          <p><strong>Costo:</strong> menos de $1</p>
+          <p><strong>Costo del envío:</strong> menos de 1 peso colombiano</p>
+          <p className="chico">Se paga con una parte muy pequeña de tus lumens (XLM), no con tus dólares digitales.</p>
         </div>
         <Guia><p>Un envío <strong>no se puede devolver</strong>. ¿Es la persona correcta?</p></Guia>
         {error && <p className="error">{error}</p>}

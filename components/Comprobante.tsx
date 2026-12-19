@@ -22,7 +22,7 @@ export function Comprobante({ hash, alCerrar }: { hash: string; alCerrar: () => 
     ])
       .then(([tx, ops]) => setDatos({
         fecha: new Date(tx.created_at).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short" }),
-        costo: `${numero(String(Number(tx.fee_charged) / 1e7))} lumens (menos de $1)`,
+        costo: `${numero(String(Number(tx.fee_charged) / 1e7))} lumens (menos de 1 peso colombiano)`,
         movimientos: ops._embedded.records.map(describir).filter(Boolean) as Movimiento[],
       }))
       .catch(() => setError(true));

@@ -40,3 +40,8 @@ export function enlaceCobro(direccion: string, usdc?: string): string {
   if (usdc) p.set("amount", usdc);
   return `web+stellar:pay?${p.toString()}`;
 }
+
+/** Mensaje para compartir el código: va solo en su línea para copiarlo y pegarlo fácil. */
+export function textoParaCompartir(direccion: string): string {
+  return `Para enviarme plata por Stellar usa este código:\n${direccion}`;
+}
