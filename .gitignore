@@ -23,3 +23,7 @@ dist/
 .vscode/
 .idea/
 coverage/
+
+# Generado por Next.js
+next-env.d.ts
+*.tsbuildinfo
