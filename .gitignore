@@ -1,0 +1,25 @@
+# Dependencias
+node_modules/
+
+# Next.js / builds
+.next/
+out/
+build/
+dist/
+
+# Secretos: nunca subir claves de Stellar
+.env
+.env.*
+!.env.example
+
+# Datos locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Sistema y editores
+.DS_Store
+*.log
+.vscode/
+.idea/
+coverage/
