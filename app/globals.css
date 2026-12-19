@@ -62,3 +62,4 @@ input:focus { border-color: var(--rosa); outline: none; }
 .boton.correcta { background: var(--verde); border-color: var(--verde); color: #fff; }
 .boton.incorrecta { background: #b71c1c; border-color: #b71c1c; color: #fff; }
 .boton.correcta:disabled, .boton.incorrecta:disabled { opacity: 1; cursor: default; }
+.insignia-dorada { text-align: center; background: linear-gradient(160deg, #fffbe6, #fff1b8); border: 3px solid #d4a017; border-radius: 18px; padding: 16px; margin: 14px 0; }

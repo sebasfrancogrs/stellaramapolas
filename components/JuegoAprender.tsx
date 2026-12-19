@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
+import { InsigniaDorada } from "./InsigniaDorada";
 import { irArriba } from "@/lib/arriba";
 import {
   TEMAS, preguntasDe, esCorrecta, responder, puntosDe, debeMostrarCorrecta, puedeSeguir,
@@ -43,6 +44,8 @@ export function JuegoAprender({ alVolver }: { alVolver: () => void }) {
   const temas = Object.keys(TEMAS) as Tema[];
   const total = temas.reduce((suma, t) => suma + (puntajes[t] ?? 0), 0);
   const totalMaximo = temas.reduce((suma, t) => suma + maximoDe(t), 0);
+  // Insignia dorada: los 4 temas jugados con todos los puntos.
+  const perfecto = temas.every((t) => puntajes[t] === maximoDe(t));
 
   if (!tema)
     return (
@@ -52,7 +55,8 @@ export function JuegoAprender({ alVolver }: { alVolver: () => void }) {
           <p>Elige un tema. Si aciertas a la primera ganas 3 puntos; a la segunda, 2.</p>
           <p>Si te equivocas, te explico por qué y tienes otra oportunidad.</p>
         </Guia>
-        <p className="tarjeta" style={{ textAlign: "center" }}><strong>Tus puntos: {total} de {totalMaximo}</strong></p>
+        {perfecto ? <InsigniaDorada /> : <p className="tarjeta" style={{ textAlign: "center" }}><strong>Tus puntos: {total} de {totalMaximo}</strong></p>}
+        {!perfecto && <p className="chico" style={{ textAlign: "center" }}>Con todos los puntos ganas la insignia dorada de Stellar.</p>}
         {temas.map((t) => (
           <button key={t} className="boton secundario" onClick={() => empezarTema(t)}>
             {TEMAS[t].icono} {TEMAS[t].titulo}
@@ -74,7 +78,8 @@ export function JuegoAprender({ alVolver }: { alVolver: () => void }) {
           <p className="monto-grande">{puntosTema} de {maximoDe(tema)} puntos</p>
           {puntosTema === maximoDe(tema) && <p><span className="insignia">🏅 {TEMAS[tema].titulo}</span></p>}
         </div>
-        <button className="boton" onClick={() => { setTema(null); irArriba(); }}>Elegir otro tema</button>
+        {perfecto && <InsigniaDorada />}
+        <button className="boton" onClick={() => { setTema(null); irArriba(); }}>{perfecto ? "Ver mis puntos" : "Elegir otro tema"}</button>
       </>
     );
 
