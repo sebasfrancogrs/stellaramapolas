@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
+import { irArriba } from "@/lib/arriba";
 import { SinClave } from "./SinClave";
 import { MONEDAS, maximoCambiable, type CodigoMoneda } from "@/lib/monedas";
 import { cotizarCambio, cambiarMoneda } from "@/lib/stellar-cliente";
@@ -50,6 +51,7 @@ export function PantallaCambiar({ destino, practica }: { destino: Destino; pract
     setCargando(true); setError("");
     try {
       setHash(practica ? "practica" : await cambiarMoneda(clave!, de, a, Number(monto.replace(",", ".")).toFixed(7), cotizado!));
+      irArriba();
     } catch {
       setError("No se pudo hacer el cambio. El precio pudo moverse: vuelve a cotizar.");
       setCotizado(null);

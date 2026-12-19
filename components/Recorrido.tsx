@@ -12,6 +12,7 @@ import { PantallaCambiar } from "./PantallaCambiar";
 import { PantallaRetiro } from "./PantallaRetiro";
 import { JuegoAprender } from "./JuegoAprender";
 import { pesosAUsdc, TRM_RESPALDO } from "@/lib/pesos";
+import { empezarSiempreArriba, irArriba } from "@/lib/arriba";
 import { guardarDestino, leerDestino, type Destino, type Paso, type Resultado } from "@/lib/recorrido";
 
 const DESTINO_PRACTICA: Destino = { direccion: "GPRACTICA", billetera: "Billetera de práctica", creadaAqui: true };
@@ -24,7 +25,9 @@ export function Recorrido() {
   const [pesos, setPesos] = useState(0);
   const [resultado, setResultado] = useState<Resultado | null>(null);
 
-  useEffect(() => setGuardado(leerDestino()), []);
+  useEffect(() => { setGuardado(leerDestino()); empezarSiempreArriba(); }, []);
+  // Cada vez que cambia la pantalla (Empezar, práctica, enviar…), se muestra desde arriba.
+  useEffect(() => irArriba(), [paso]);
 
   function empezar(p: boolean) {
     setPractica(p);

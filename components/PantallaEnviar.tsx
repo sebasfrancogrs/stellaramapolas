@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
+import { irArriba } from "@/lib/arriba";
 import { NotaDolar } from "./NotaDolar";
 import { SinClave } from "./SinClave";
 import { esDireccionValida, acortarDireccion } from "@/lib/billeteras";
@@ -36,7 +37,7 @@ export function PantallaEnviar({ practica }: { practica: boolean }) {
     setError("");
     if (!esDireccionValida(para)) return setError("El código de la persona no está completo. Debe empezar con G y tener 56 letras y números.");
     if (!pesos || pesos < 1000) return setError("Escribe un monto de $1.000 o más.");
-    setRevisando(true);
+    setRevisando(true); irArriba();
   }
 
   async function enviar() {
@@ -45,6 +46,7 @@ export function PantallaEnviar({ practica }: { practica: boolean }) {
     try {
       const h = practica ? "practica" : await enviarDesdeMiBilletera(clave!, para.trim(), pesosAUsdc(pesos!, trm));
       setHash(h);
+      irArriba();
     } catch {
       setError("No se pudo enviar. Revisa que tengas saldo y que la otra billetera acepte dólares digitales.");
     }
