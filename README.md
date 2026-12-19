@@ -13,22 +13,44 @@ Este proyecto participa en los **dos tracks** del reto ([guía oficial](https://
 
 Una mujer de la comunidad de Amapolas que tiene pesos en TuCOP y quiere sacarlos para mercar, sin saber qué es una blockchain.
 
-## Recorrido
+## Qué puede hacer la persona
 
-1. El personaje guía saluda y explica qué es "tu plata digital".
-2. La app muestra cuántos dólares digitales (USDC) recibe por sus pesos.
-3. La persona elige su billetera de destino en Stellar (Varial, Meru o Decaf).
-4. Confirma y ve "Listo, te llegaron X USDC", con el comprobante de la transacción.
-5. La guía explica cómo retirar en efectivo (MoneyGram, por ejemplo en Oro Express).
-6. Minijuego "¿mensaje real o falso?" para reconocer estafas.
+Todo parte de **Mi billetera**, que muestra el saldo en pesos.
+
+**¿Cómo le llega la plata?**
+- **Desde TuCOP (otra red, Celo):** sus pesos digitales (COPm) se cambian a dólares y llegan a su billetera en Stellar.
+- **Por Stellar:** comparte su código o un QR (enlace de cobro SEP-7) y otra persona le envía.
+
+**¿Qué puede hacer con ella?**
+- Enviar a otra persona, siempre con confirmación.
+- Cambiar entre dólares digitales (USDC) y lumens (XLM), viendo antes cuánto recibe.
+- Sacar en efectivo: guía para MoneyGram (por ejemplo, Oro Express).
+
+**Billetera para todas:** puede usar la que ya tiene (Varial, Meru o Decaf) o crear una nueva en segundos, sin frases de 12 palabras.
+
+**Aprende jugando:** lecciones cortas sobre pedir, enviar y cambiar plata, y un juego de «¿real o estafa?».
+
+## El reto del Track 1: de COPm (Celo) a Stellar
+
+Lo que encontramos al revisar la red el 19 de diciembre de 2026:
+
+| Ruta | Resultado |
+|---|---|
+| Uniswap v3, COPm/USDC en Celo | Los pools existen pero **no tienen liquidez** |
+| Mento (emisor de COPm), COPm → USDm en Celo | El par existe, pero hoy **no cotiza** («no valid median»: el oráculo de precios no tiene datos frescos) |
+| Mento en **Celo Sepolia** (red de pruebas) | **Funciona**: 20.000 COPm ≈ 5,78 dólares |
+| Puente Celo → Stellar | **No hay ruta directa**: CCTP de Circle incluye Stellar pero no Celo |
+
+Por eso la app cotiza con Mento (red principal si responde; si no, la de pruebas; si no, la TRM oficial) y hace el puente con su propia reserva, como una casa de cambio.
 
 ## Qué es real y qué está simulado
 
 | Parte | Estado |
 |---|---|
-| Pago de USDC en Stellar (la app paga la comisión) | **Real, en testnet** |
-| Conversión COPm → USDC en Celo y puente a Stellar | Simulado |
-| Retiro en efectivo | Guía; retiro de prueba si alcanza el tiempo |
+| Precio COPm → dólar | **Real**, del protocolo Mento (o TRM oficial de respaldo) |
+| Puente de Celo a Stellar | Simulado: la app entrega USDC desde su reserva |
+| Pagos, envíos, cambios de moneda y billeteras nuevas en Stellar | **Reales, en testnet** |
+| Retiro en efectivo | Guía |
 
 **Solo testnet:** nada de este repositorio mueve dinero real.
 
