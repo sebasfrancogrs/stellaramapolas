@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
+import { BotonComprobante } from "./Comprobante";
 import { irArriba } from "@/lib/arriba";
 import { NotaDolar } from "./NotaDolar";
 import { SinClave } from "./SinClave";
 import { esDireccionValida, acortarDireccion } from "@/lib/billeteras";
 import { formatearPesos, leerMontoPesos, pesosAUsdc } from "@/lib/pesos";
 import { enviarDesdeMiBilletera } from "@/lib/stellar-cliente";
-import { explorador, leerClave } from "@/lib/recorrido";
+import { leerClave } from "@/lib/recorrido";
 
 export function PantallaEnviar({ practica }: { practica: boolean }) {
   const [clave, setClave] = useState<string | null>(null);
@@ -61,7 +62,7 @@ export function PantallaEnviar({ practica }: { practica: boolean }) {
           <p className="monto-grande">{formatearPesos(pesos!)}</p>
           <p>a {acortarDireccion(para.trim())}</p>
         </div>
-        {practica ? <p className="nota">Fue una práctica: no se movió plata.</p> : <a className="boton secundario" href={explorador(hash)} target="_blank" rel="noreferrer">Ver el comprobante</a>}
+        {practica ? <p className="nota">Fue una práctica: no se movió plata.</p> : <BotonComprobante hash={hash} />}
       </>
     );
 

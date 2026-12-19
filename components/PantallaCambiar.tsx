@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
+import { BotonComprobante } from "./Comprobante";
 import { irArriba } from "@/lib/arriba";
 import { SinClave } from "./SinClave";
 import { MONEDAS, maximoCambiable, type CodigoMoneda } from "@/lib/monedas";
 import { cotizarCambio, cambiarMoneda } from "@/lib/stellar-cliente";
-import { explorador, leerClave, type Destino } from "@/lib/recorrido";
+import { leerClave, type Destino } from "@/lib/recorrido";
 
 const formato = (n: string | number) => Number(n).toLocaleString("es-CO", { maximumFractionDigits: 2 });
 
@@ -68,7 +69,7 @@ export function PantallaCambiar({ destino, practica }: { destino: Destino; pract
           <p className="monto-grande">≈ {formato(cotizado!)}</p>
           <p>{MONEDAS[a].nombre.toLowerCase()}</p>
         </div>
-        {practica ? <p className="nota">Fue una práctica: no se movió plata.</p> : <a className="boton secundario" href={explorador(hash)} target="_blank" rel="noreferrer">Ver el comprobante</a>}
+        {practica ? <p className="nota">Fue una práctica: no se movió plata.</p> : <BotonComprobante hash={hash} />}
       </>
     );
 

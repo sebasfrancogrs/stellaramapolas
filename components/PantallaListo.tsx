@@ -1,6 +1,7 @@
 import { Guia } from "./Guia";
+import { BotonComprobante } from "./Comprobante";
 import { formatearPesos } from "@/lib/pesos";
-import { explorador, type Resultado } from "@/lib/recorrido";
+import { type Resultado } from "@/lib/recorrido";
 
 export function PantallaListo({ r, alSeguir }: { r: Resultado; alSeguir: () => void }) {
   return (
@@ -16,7 +17,7 @@ export function PantallaListo({ r, alSeguir }: { r: Resultado; alSeguir: () => v
       {r.practica ? (
         <p className="nota">Esto fue una práctica: no se movió plata de verdad.</p>
       ) : (
-        <a className="boton secundario" href={explorador(r.hash)} target="_blank" rel="noreferrer">Ver el comprobante</a>
+        <BotonComprobante hash={r.hash} />
       )}
       <Guia><p>¡Lo hiciste muy bien! En tu billetera puedes ver tu saldo, enviar, cambiar o sacar en efectivo.</p></Guia>
       <button className="boton" onClick={alSeguir}>Ir a mi billetera</button>
