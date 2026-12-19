@@ -37,3 +37,9 @@ export function leerMontoPesos(texto: string): number | null {
 
 export const MONTO_MINIMO = 2000;
 export const MONTO_MAXIMO = 200000;
+
+/** Como usdcAPesos, pero devuelve 0 si el saldo no es un número válido. */
+export function usdcAAPesosSeguro(usdc: string | number, trm: number): number {
+  const n = Number(usdc);
+  return Number.isFinite(n) ? usdcAPesos(n, trm) : 0;
+}

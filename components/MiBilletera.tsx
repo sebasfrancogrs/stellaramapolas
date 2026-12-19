@@ -1,0 +1,45 @@
+"use client";
+import { useEffect, useState } from "react";
+import { Guia } from "./Guia";
+import { formatearPesos, usdcAAPesosSeguro } from "@/lib/pesos";
+import { acortarDireccion } from "@/lib/billeteras";
+import type { Destino, Paso } from "@/lib/recorrido";
+
+type Saldo = { usdc: string; xlm: string };
+
+export function MiBilletera({ destino, practica, ir }: { destino: Destino; practica: boolean; ir: (p: Paso) => void }) {
+  const [saldo, setSaldo] = useState<Saldo | null>(practica ? { usdc: "14.51", xlm: "3.5" } : null);
+  const [trm, setTrm] = useState(3445);
+
+  useEffect(() => {
+    fetch("/api/tasa").then((r) => r.json()).then((t) => setTrm(t.trm)).catch(() => {});
+    if (practica) return;
+    fetch(`/api/saldo?direccion=${destino.direccion}`).then((r) => r.json()).then((s) => !s.error && setSaldo(s)).catch(() => {});
+  }, [destino.direccion, practica]);
+
+  return (
+    <>
+      <div className="tarjeta" style={{ textAlign: "center" }}>
+        <p className="chico">{destino.billetera}{destino.direccion.length === 56 ? ` · ${acortarDireccion(destino.direccion)}` : ""}</p>
+        <p style={{ margin: 0 }}>Tienes</p>
+        <p className="monto-grande">{saldo ? formatearPesos(usdcAAPesosSeguro(saldo.usdc, trm)) : "…"}</p>
+        {saldo && <p className="chico">{Number(saldo.usdc).toFixed(2)} dólares digitales · {Number(saldo.xlm).toFixed(2)} lumens</p>}
+      </div>
+
+      <h2>¿Cómo te llega la plata?</h2>
+      <button className="boton" onClick={() => ir("recibir")}>📥 Recibir de otra persona</button>
+      <p className="chico" style={{ marginTop: -6 }}>Te envían por Stellar: compartes tu código o tu QR.</p>
+      <button className="boton" onClick={() => ir("monto")}>🔁 Traer desde TuCOP</button>
+      <p className="chico" style={{ marginTop: -6 }}>Tus pesos digitales vienen desde otra red (Celo).</p>
+
+      <h2>¿Qué puedes hacer con ella?</h2>
+      <button className="boton secundario" onClick={() => ir("enviar")}>📤 Enviar a alguien</button>
+      <button className="boton secundario" onClick={() => ir("cambiar")}>💱 Cambiar de moneda</button>
+      <button className="boton secundario" onClick={() => ir("retiro")}>💵 Sacar en efectivo</button>
+
+      <h2>Aprende</h2>
+      <button className="boton secundario" onClick={() => ir("aprender")}>🎮 Aprende jugando</button>
+      <Guia><p>Toca lo que necesites. Si te pierdes, siempre puedes volver aquí con «← Mi billetera».</p></Guia>
+    </>
+  );
+}
