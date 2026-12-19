@@ -21,8 +21,21 @@ export function PantallaRecibir({ destino }: { destino: Destino }) {
 
   async function compartir() {
     const texto = `Para enviarme plata por Stellar usa este código: ${destino.direccion}`;
-    if (navigator.share) await navigator.share({ text: texto }).catch(() => {});
-    else await copiar();
+    if (!navigator.share) return copiar();
+    // Si el celular lo permite (WhatsApp, correo…), el QR va como imagen adjunta junto al código.
+    const imagen = await imagenQr().catch(() => null);
+    if (imagen && navigator.canShare?.({ files: [imagen] })) {
+      await navigator.share({ text: texto, files: [imagen] }).catch(() => {});
+      return;
+    }
+    await navigator.share({ text: texto }).catch(() => {});
+  }
+
+  /** Arma el QR como archivo PNG, con buen tamaño para que se lea desde otra pantalla. */
+  async function imagenQr(): Promise<File> {
+    const url = await QRCode.toDataURL(enlaceCobro(destino.direccion), { margin: 2, width: 600 });
+    const datos = await fetch(url).then((r) => r.blob());
+    return new File([datos], "mi-codigo-para-recibir.png", { type: "image/png" });
   }
 
   return (
@@ -36,7 +49,7 @@ export function PantallaRecibir({ destino }: { destino: Destino }) {
         <>
           <div className="tarjeta" style={{ textAlign: "center" }} dangerouslySetInnerHTML={{ __html: svg }} aria-label="Código QR para recibir" />
           <p className="tarjeta" style={{ wordBreak: "break-all", fontFamily: "monospace", fontSize: "0.95rem" }}>{destino.direccion}</p>
-          <button className="boton" onClick={compartir}>Compartir mi código</button>
+          <button className="boton" onClick={compartir}>Compartir mi código y QR</button>
           <button className="boton secundario" onClick={copiar}>{copiado ? "✅ Copiado" : "Copiar mi código"}</button>
         </>
       ) : (
