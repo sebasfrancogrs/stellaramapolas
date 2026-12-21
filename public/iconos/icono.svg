@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icono de Mi Plata: una amapola rosada sobre fondo crema. Cabe en la zona segura de íconos «maskable». -->
+  <rect width="512" height="512" fill="#fff8f0"/>
+  <g transform="translate(256 256)" fill="#c2185b">
+    <circle cx="0" cy="-78" r="78"/>
+    <circle cx="74" cy="-24" r="78"/>
+    <circle cx="46" cy="63" r="78"/>
+    <circle cx="-46" cy="63" r="78"/>
+    <circle cx="-74" cy="-24" r="78"/>
+  </g>
+  <circle cx="256" cy="256" r="46" fill="#8c0f40"/>
+  <circle cx="256" cy="256" r="20" fill="#1d1d1f"/>
+</svg>
