@@ -9,8 +9,11 @@ import { esDireccionValida, acortarDireccion } from "@/lib/billeteras";
 import { formatearPesos, leerMontoPesos, pesosAUsdc } from "@/lib/pesos";
 import { enviarDesdeMiBilletera } from "@/lib/stellar-cliente";
 import { leerClave } from "@/lib/recorrido";
+import type { SaldoPractica } from "@/lib/cotizacion";
 
-export function PantallaEnviar({ practica }: { practica: boolean }) {
+type Props = { practica: boolean; saldoPractica: SaldoPractica; alMoverPractica: (c: Partial<SaldoPractica>) => void };
+
+export function PantallaEnviar({ practica, saldoPractica, alMoverPractica }: Props) {
   const [clave, setClave] = useState<string | null>(null);
   const [trm, setTrm] = useState(3445);
   const [para, setPara] = useState("");
@@ -45,7 +48,12 @@ export function PantallaEnviar({ practica }: { practica: boolean }) {
     setEnviando(true);
     setError("");
     try {
-      const h = practica ? "practica" : await enviarDesdeMiBilletera(clave!, para.trim(), pesosAUsdc(pesos!, trm));
+      const usdc = pesosAUsdc(pesos!, trm);
+      if (practica) {
+        if (Number(usdc) > saldoPractica.usdc) { setError("No te alcanza el saldo de práctica para ese monto."); setEnviando(false); return; }
+        alMoverPractica({ usdc: -Number(usdc) });
+      }
+      const h = practica ? "practica" : await enviarDesdeMiBilletera(clave!, para.trim(), usdc);
       setHash(h);
       irArriba();
     } catch {
@@ -62,7 +70,7 @@ export function PantallaEnviar({ practica }: { practica: boolean }) {
           <p className="monto-grande">{formatearPesos(pesos!)}</p>
           <p>a {acortarDireccion(para.trim())}</p>
         </div>
-        {practica ? <p className="nota">Fue una práctica: no se movió plata.</p> : <BotonComprobante hash={hash} />}
+        {practica ? <p className="nota">Fue una práctica: no se movió plata.</p> : <BotonComprobante hash={hash} pagaComision="tu" />}
       </>
     );
 
@@ -74,8 +82,10 @@ export function PantallaEnviar({ practica }: { practica: boolean }) {
           <p className="chico">Vas a enviar</p>
           <p className="monto-grande">{formatearPesos(pesos!)}</p>
           <p><strong>A:</strong> {acortarDireccion(para.trim())}</p>
-          <p><strong>Costo del envío:</strong> menos de 1 peso colombiano</p>
-          <p className="chico">Se paga con una parte muy pequeña de tus lumens (XLM), no con tus dólares digitales.</p>
+          <p><strong>Salen de tu billetera:</strong> {pesosAUsdc(pesos!, trm)} dólares digitales (USDC)</p>
+          <p className="chico">Los pesos son aproximados: dólar a {formatearPesos(trm)} (TRM de hoy).</p>
+          <p><strong>Comisión de la red:</strong> unos 0,00001 lumens (XLM), menos de 1 peso colombiano.</p>
+          <p className="chico">{practica ? "En la práctica no se cobra nada." : "La pagas tú, con una parte muy pequeña de tus lumens, no con tus dólares digitales."}</p>
         </div>
         <Guia><p>Un envío <strong>no se puede devolver</strong>. ¿Es la persona correcta?</p></Guia>
         {error && <p className="error">{error}</p>}

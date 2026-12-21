@@ -4,11 +4,15 @@ import { Guia } from "./Guia";
 import { formatearPesos, usdcAAPesosSeguro } from "@/lib/pesos";
 import { acortarDireccion } from "@/lib/billeteras";
 import type { Destino, Paso } from "@/lib/recorrido";
+import type { SaldoPractica } from "@/lib/cotizacion";
 
 type Saldo = { usdc: string; xlm: string };
 
-export function MiBilletera({ destino, practica, ir }: { destino: Destino; practica: boolean; ir: (p: Paso) => void }) {
-  const [saldo, setSaldo] = useState<Saldo | null>(practica ? { usdc: "14.51", xlm: "3.5" } : null);
+type Props = { destino: Destino; practica: boolean; saldoPractica: SaldoPractica; ir: (p: Paso) => void };
+
+export function MiBilletera({ destino, practica, saldoPractica, ir }: Props) {
+  const [saldoReal, setSaldo] = useState<Saldo | null>(null);
+  const saldo: Saldo | null = practica ? { usdc: String(saldoPractica.usdc), xlm: String(saldoPractica.xlm) } : saldoReal;
   const [trm, setTrm] = useState(3445);
 
   useEffect(() => {
@@ -22,8 +26,9 @@ export function MiBilletera({ destino, practica, ir }: { destino: Destino; pract
       <div className="tarjeta" style={{ textAlign: "center" }}>
         <p className="chico">{destino.billetera}{destino.direccion.length === 56 ? ` · ${acortarDireccion(destino.direccion)}` : ""}</p>
         <p style={{ margin: 0 }}>Tienes</p>
-        <p className="monto-grande">{saldo ? formatearPesos(usdcAAPesosSeguro(saldo.usdc, trm)) : "…"}</p>
-        {saldo && <p className="chico">{Number(saldo.usdc).toFixed(2)} dólares digitales · {Number(saldo.xlm).toFixed(2)} lumens</p>}
+        <p className="monto-grande">{saldo ? `≈ ${formatearPesos(usdcAAPesosSeguro(saldo.usdc, trm))}` : "…"}</p>
+        {saldo && <p><strong>{Number(saldo.usdc).toFixed(2)} dólares digitales (USDC)</strong> · {Number(saldo.xlm).toFixed(2)} lumens (XLM)</p>}
+        {saldo && <p className="chico">Los pesos son aproximados: dólar a {formatearPesos(trm)} (TRM de hoy). Cambian cada día.</p>}
       </div>
 
       <h2>¿Cómo te llega la plata?</h2>

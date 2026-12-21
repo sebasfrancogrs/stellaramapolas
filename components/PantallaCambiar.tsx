@@ -7,13 +7,19 @@ import { SinClave } from "./SinClave";
 import { MONEDAS, maximoCambiable, type CodigoMoneda } from "@/lib/monedas";
 import { cotizarCambio, cambiarMoneda } from "@/lib/stellar-cliente";
 import { leerClave, type Destino } from "@/lib/recorrido";
+import type { SaldoPractica } from "@/lib/cotizacion";
 
 const formato = (n: string | number) => Number(n).toLocaleString("es-CO", { maximumFractionDigits: 2 });
 
-export function PantallaCambiar({ destino, practica }: { destino: Destino; practica: boolean }) {
+type Props = { destino: Destino; practica: boolean; saldoPractica: SaldoPractica; alMoverPractica: (c: Partial<SaldoPractica>) => void };
+
+// En la práctica se usa un precio fijo de ejemplo: 1 dólar digital = 9 lumens.
+const PRECIO_PRACTICA_XLM_POR_USDC = 9;
+
+export function PantallaCambiar({ destino, practica, saldoPractica, alMoverPractica }: Props) {
   const [clave, setClave] = useState<string | null>(null);
   const [de, setDe] = useState<CodigoMoneda>("USDC");
-  const [saldos, setSaldos] = useState<Record<CodigoMoneda, number>>({ USDC: practica ? 14.51 : 0, XLM: practica ? 3.5 : 0 });
+  const [saldos, setSaldos] = useState<Record<CodigoMoneda, number>>({ USDC: practica ? saldoPractica.usdc : 0, XLM: practica ? saldoPractica.xlm : 0 });
   const [monto, setMonto] = useState("");
   const [cotizado, setCotizado] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -42,7 +48,7 @@ export function PantallaCambiar({ destino, practica }: { destino: Destino; pract
     const n = Number(monto.replace(",", "."));
     if (!(n > 0) || n > maximo) return setError(`Escribe un monto entre 0 y ${formato(maximo)}.`);
     setCargando(true);
-    const c = practica ? { recibe: String(de === "USDC" ? n * 9 : n / 9) } : await cotizarCambio(de, a, n.toFixed(7)).catch(() => null);
+    const c = practica ? { recibe: String(de === "USDC" ? n * PRECIO_PRACTICA_XLM_POR_USDC : n / PRECIO_PRACTICA_XLM_POR_USDC) } : await cotizarCambio(de, a, n.toFixed(7)).catch(() => null);
     setCargando(false);
     if (!c) return setError("Ahora no hay quién cambie esa moneda. Intenta más tarde.");
     setCotizado(c.recibe);
@@ -51,6 +57,11 @@ export function PantallaCambiar({ destino, practica }: { destino: Destino; pract
   async function confirmar() {
     setCargando(true); setError("");
     try {
+      if (practica) {
+        const n = Number(monto.replace(",", "."));
+        const recibe = Number(cotizado);
+        alMoverPractica(de === "USDC" ? { usdc: -n, xlm: recibe } : { xlm: -n, usdc: Math.floor(recibe * 100) / 100 });
+      }
       setHash(practica ? "practica" : await cambiarMoneda(clave!, de, a, Number(monto.replace(",", ".")).toFixed(7), cotizado!));
       irArriba();
     } catch {
@@ -69,7 +80,7 @@ export function PantallaCambiar({ destino, practica }: { destino: Destino; pract
           <p className="monto-grande">≈ {formato(cotizado!)}</p>
           <p>{MONEDAS[a].nombre.toLowerCase()}</p>
         </div>
-        {practica ? <p className="nota">Fue una práctica: no se movió plata.</p> : <BotonComprobante hash={hash} />}
+        {practica ? <p className="nota">Fue una práctica: no se movió plata.</p> : <BotonComprobante hash={hash} pagaComision="tu" />}
       </>
     );
 
@@ -93,7 +104,7 @@ export function PantallaCambiar({ destino, practica }: { destino: Destino; pract
       {error && <p className="error">{error}</p>}
       {cotizado ? (
         <>
-          <p className="nota">Vas a recibir aproximadamente <strong>{formato(cotizado)} {MONEDAS[a].nombre.toLowerCase()}</strong>. Si el precio se mueve más de un 2 %, el cambio no se hace y tu plata no se mueve.</p>
+          <p className="nota">Vas a recibir aproximadamente <strong>{formato(cotizado)} {MONEDAS[a].nombre.toLowerCase()}</strong>. {practica ? "En la práctica se usa un precio fijo de ejemplo." : "Si el precio se mueve más de un 2 %, el cambio no se hace y tu plata no se mueve."}</p>
           <button className="boton" onClick={confirmar} disabled={cargando}>{cargando ? "Cambiando…" : "Sí, cambiar"}</button>
         </>
       ) : (

@@ -1,10 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { HORIZON, describir, numero, type Datos, type Movimiento } from "@/lib/comprobante";
+import { HORIZON, describir, type Datos, type Movimiento } from "@/lib/comprobante";
+import { formatearLumens } from "@/lib/cotizacion";
 import { explorador } from "@/lib/recorrido";
 
 /** Comprobante en un marco sobre la misma página: la persona no sale de la app. */
-export function Comprobante({ hash, alCerrar }: { hash: string; alCerrar: () => void }) {
+/** Quién pagó la comisión de la red: la app (traer desde TuCOP) o la persona (enviar, cambiar). */
+export type PagaComision = "app" | "tu";
+
+export function Comprobante({ hash, alCerrar, pagaComision }: { hash: string; alCerrar: () => void; pagaComision: PagaComision }) {
   const [datos, setDatos] = useState<Datos | null>(null);
   const [error, setError] = useState(false);
 
@@ -22,7 +26,7 @@ export function Comprobante({ hash, alCerrar }: { hash: string; alCerrar: () => 
     ])
       .then(([tx, ops]) => setDatos({
         fecha: new Date(tx.created_at).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short" }),
-        costo: `${numero(String(Number(tx.fee_charged) / 1e7))} lumens (menos de 1 peso colombiano)`,
+        costo: `${formatearLumens(Number(tx.fee_charged) / 1e7)} lumens (XLM), menos de 1 peso colombiano`,
         movimientos: ops._embedded.records.map(describir).filter(Boolean) as Movimiento[],
       }))
       .catch(() => setError(true));
@@ -44,7 +48,8 @@ export function Comprobante({ hash, alCerrar }: { hash: string; alCerrar: () => 
               </div>
             ))}
             <p><strong>Fecha:</strong> {datos.fecha}</p>
-            <p><strong>Costo:</strong> {datos.costo}</p>
+            <p><strong>Comisión de la red:</strong> {datos.costo}.</p>
+            <p className="chico">{pagaComision === "app" ? "La pagó Mi Plata: a ti no se te cobró nada." : "La pagaste tú, con tus lumens."}</p>
           </>
         )}
         <p className="chico" style={{ wordBreak: "break-all" }}>Número del comprobante: {hash}</p>
@@ -56,12 +61,12 @@ export function Comprobante({ hash, alCerrar }: { hash: string; alCerrar: () => 
 }
 
 /** Botón que abre el comprobante sin salir de la página. */
-export function BotonComprobante({ hash }: { hash: string }) {
+export function BotonComprobante({ hash, pagaComision }: { hash: string; pagaComision: PagaComision }) {
   const [abierto, setAbierto] = useState(false);
   return (
     <>
       <button className="boton secundario" onClick={() => setAbierto(true)}>Ver el comprobante</button>
-      {abierto && <Comprobante hash={hash} alCerrar={() => setAbierto(false)} />}
+      {abierto && <Comprobante hash={hash} pagaComision={pagaComision} alCerrar={() => setAbierto(false)} />}
     </>
   );
 }

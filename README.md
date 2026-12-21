@@ -39,7 +39,7 @@ Lo que encontramos al revisar la red el 19 de diciembre de 2026:
 | Uniswap v3, COPm/USDC en Celo | Los pools existen pero **no tienen liquidez** |
 | Mento (emisor de COPm), COPm → USDm en Celo | El par existe, pero hoy **no cotiza** («no valid median»: el oráculo de precios no tiene datos frescos) |
 | Mento en **Celo Sepolia** (red de pruebas) | **Funciona**: 20.000 COPm ≈ 5,78 dólares |
-| Puente Celo → Stellar | **No hay ruta directa**: CCTP de Circle incluye Stellar pero no Celo |
+| Puente Celo → Stellar | CCTP de Circle incluye Stellar pero no Celo. Allbridge documenta soporte para Celo y Stellar, pero **no hemos validado una ruta operativa** compatible con los activos y montos de este prototipo |
 
 Por eso la app cotiza con Mento (red principal si responde; si no, la de pruebas; si no, la TRM oficial) y hace el puente con su propia reserva, como una casa de cambio.
 

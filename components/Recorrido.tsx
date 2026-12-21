@@ -11,7 +11,9 @@ import { PantallaEnviar } from "./PantallaEnviar";
 import { PantallaCambiar } from "./PantallaCambiar";
 import { PantallaRetiro } from "./PantallaRetiro";
 import { JuegoAprender } from "./JuegoAprender";
-import { pesosAUsdc, TRM_RESPALDO } from "@/lib/pesos";
+import { moverPractica, SALDO_PRACTICA_INICIAL, type SaldoPractica } from "@/lib/cotizacion";
+import type { Ruta } from "@/lib/ruta";
+import type { RespuestaConfirmar } from "./PantallaConfirmar";
 import { empezarSiempreArriba, irArriba } from "@/lib/arriba";
 import { guardarDestino, leerDestino, type Destino, type Paso, type Resultado } from "@/lib/recorrido";
 
@@ -24,6 +26,8 @@ export function Recorrido() {
   const [guardado, setGuardado] = useState<Destino | null>(null);
   const [pesos, setPesos] = useState(0);
   const [resultado, setResultado] = useState<Resultado | null>(null);
+  // Saldo de práctica: vive aquí para que cada operación de práctica lo actualice.
+  const [saldoPractica, setSaldoPractica] = useState<SaldoPractica>(SALDO_PRACTICA_INICIAL);
 
   useEffect(() => { setGuardado(leerDestino()); empezarSiempreArriba(); }, []);
   // Cada vez que cambia la pantalla (Empezar, práctica, enviar…), se muestra desde arriba.
@@ -42,33 +46,39 @@ export function Recorrido() {
     setPaso("hub");
   }
 
-  async function traerDesdeTuCop(): Promise<string | null> {
-    if (!destino) return "Falta elegir la billetera.";
+  async function traerDesdeTuCop(ruta: Ruta): Promise<RespuestaConfirmar> {
+    if (!destino) return { error: "Falta elegir la billetera." };
+    const base = { usdc: ruta.usdc, pesos, trm: ruta.copPorUsd, fuenteTasa: ruta.fuente };
     if (practica) {
-      setResultado({ hash: "", usdc: pesosAUsdc(pesos, TRM_RESPALDO), pesos, trm: TRM_RESPALDO, fuenteTasa: "respaldo", practica: true });
+      setSaldoPractica((s) => moverPractica(s, { usdc: Number(ruta.usdc) }));
+      setResultado({ ...base, hash: "", practica: true });
       setPaso("listo");
       return null;
     }
     const res = await fetch("/api/enviar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ destino: destino.direccion, pesos }),
+      body: JSON.stringify({ destino: destino.direccion, pesos, usdcEsperado: ruta.usdc }),
     }).then((r) => r.json()).catch(() => null);
-    if (!res || res.error) return res?.error ?? "No pudimos confirmar el envío. Revisa tu saldo antes de intentar de nuevo.";
-    setResultado({ ...res, practica: false });
+    if (res?.cambioCotizacion) return { error: res.error, nuevaRuta: res.ruta };
+    if (!res || res.error) return { error: res?.error ?? "No pudimos confirmar el envío. Revisa tu saldo antes de intentar de nuevo." };
+    setResultado({ ...base, hash: res.hash, usdc: res.usdc, practica: false });
     setPaso("listo");
     return null;
   }
 
   function salir() {
-    setPaso("inicio"); setDestino(null); setPesos(0); setResultado(null); setPractica(false);
+    setPaso("inicio"); setDestino(null); setPesos(0); setResultado(null); setPractica(false); setSaldoPractica(SALDO_PRACTICA_INICIAL);
   }
 
   const enBilletera = destino && !["inicio", "billetera", "hub"].includes(paso);
 
   return (
     <main>
-      {practica && <div className="franja-practica">🎓 Modo práctica: aquí no se mueve plata real</div>}
+      {/* Siempre visible: esta prueba de concepto nunca usa dinero real. */}
+      {practica
+        ? <div className="franja-practica">🎓 Modo práctica: aquí no se mueve plata real</div>
+        : <div className="franja-pruebas">🧪 Red de pruebas (Testnet): sin dinero real</div>}
       {paso !== "inicio" && (
         <nav className="navegacion" aria-label="Navegación">
           {enBilletera && <button onClick={() => setPaso("hub")} className="boton-nav">← Mi billetera</button>}
@@ -77,15 +87,15 @@ export function Recorrido() {
       )}
       {paso === "inicio" && <PantallaInicio alEmpezar={empezar} />}
       {paso === "billetera" && <PantallaBilletera practica={practica} alElegir={elegirBilletera} />}
-      {paso === "hub" && destino && <MiBilletera destino={destino} practica={practica} ir={setPaso} />}
+      {paso === "hub" && destino && <MiBilletera destino={destino} practica={practica} saldoPractica={saldoPractica} ir={setPaso} />}
       {paso === "monto" && <PantallaMonto alElegir={(p) => { setPesos(p); setPaso("confirmar"); }} />}
       {paso === "confirmar" && destino && (
         <PantallaConfirmar pesos={pesos} destino={destino} alConfirmar={traerDesdeTuCop} alCambiar={() => setPaso("monto")} />
       )}
       {paso === "listo" && resultado && <PantallaListo r={resultado} alSeguir={() => setPaso("hub")} />}
       {paso === "recibir" && destino && <PantallaRecibir destino={destino} />}
-      {paso === "enviar" && <PantallaEnviar practica={practica} />}
-      {paso === "cambiar" && destino && <PantallaCambiar destino={destino} practica={practica} />}
+      {paso === "enviar" && <PantallaEnviar practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
+      {paso === "cambiar" && destino && <PantallaCambiar destino={destino} practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
       {paso === "retiro" && <PantallaRetiro alSeguir={() => setPaso("aprender")} />}
       {paso === "aprender" && <JuegoAprender alVolver={() => setPaso("hub")} />}
       <p className="pie">
