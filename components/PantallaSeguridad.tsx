@@ -3,12 +3,14 @@ import { useState } from "react";
 import { Guia } from "./Guia";
 import { CrearContrasena, Desbloquear } from "./Contrasena";
 import { usarLlavero } from "./usarLlavero";
+import { CrearCopia, Recuperar } from "./Respaldo";
 import { bloquear, protegerAnterior } from "@/lib/llavero";
 import type { Destino } from "@/lib/recorrido";
 
-type Props = { destino: Destino; practica: boolean };
+type Props = { destino: Destino; practica: boolean; alRecuperar: (direccion: string) => void };
 
-export function PantallaSeguridad({ destino, practica }: Props) {
+export function PantallaSeguridad({ destino, practica, alRecuperar }: Props) {
+  const [seccion, setSeccion] = useState<"" | "copia" | "recuperar">("");
   const [estado] = usarLlavero();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
@@ -77,6 +79,19 @@ export function PantallaSeguridad({ destino, practica }: Props) {
             <Desbloquear />
           </>
         )
+      )}
+
+      {!practica && (
+        <>
+          <h2>Copia de seguridad</h2>
+          {esMia && estado?.tipo === "protegida" && (
+            seccion === "copia" ? <CrearCopia /> : <button className="boton secundario" onClick={() => setSeccion("copia")}>💾 Crear una copia de seguridad</button>
+          )}
+          {esMia && estado?.tipo === "sin-proteger" && <p className="chico">Primero protege tu billetera; después podrás crear su copia de seguridad.</p>}
+          {seccion === "recuperar"
+            ? <Recuperar alRecuperar={alRecuperar} />
+            : <button className="boton secundario" onClick={() => setSeccion("recuperar")}>📂 Recuperar mi billetera desde una copia</button>}
+        </>
       )}
 
       <p className="chico">

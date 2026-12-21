@@ -100,7 +100,7 @@ export function Recorrido() {
       {paso === "enviar" && destino && <PantallaEnviar destino={destino} alSeguridad={() => setPaso("seguridad")} practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
       {paso === "cambiar" && destino && <PantallaCambiar destino={destino} alSeguridad={() => setPaso("seguridad")} practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
       {paso === "retiro" && <PantallaRetiro alEnviar={() => setPaso("enviar")} alVolver={() => setPaso("hub")} />}
-      {paso === "seguridad" && destino && <PantallaSeguridad destino={destino} practica={practica} />}
+      {paso === "seguridad" && destino && <PantallaSeguridad destino={destino} practica={practica} alRecuperar={(d) => elegirBilletera({ direccion: d, billetera: "Mi Plata", creadaAqui: true })} />}
       {paso === "aprender" && <JuegoAprender alVolver={() => setPaso("hub")} />}
       <p className="pie">
         Prueba de concepto · Stellar Builder Day Medellín. El paso desde TuCOP (red Celo) está simulado;

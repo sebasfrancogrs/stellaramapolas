@@ -4,10 +4,11 @@ import { Guia } from "./Guia";
 import { BILLETERAS, esDireccionValida, acortarDireccion } from "@/lib/billeteras";
 import type { Destino } from "@/lib/recorrido";
 import { CrearContrasena } from "./Contrasena";
+import { Recuperar } from "./Respaldo";
 import { estadoLlavero, guardarProtegida } from "@/lib/llavero";
 import { nuevaClave, aceptarUsdc } from "@/lib/stellar-cliente";
 
-type Modo = "pregunta" | "tengo" | "crear";
+type Modo = "pregunta" | "tengo" | "crear" | "recuperar";
 
 export function PantallaBilletera({ practica, alElegir }: { practica: boolean; alElegir: (d: Destino) => void }) {
   const [modo, setModo] = useState<Modo>("pregunta");
@@ -91,6 +92,16 @@ export function PantallaBilletera({ practica, alElegir }: { practica: boolean; a
         </Guia>
         <button className="boton" onClick={() => setModo("tengo")}>Sí, ya tengo una</button>
         <button className="boton secundario" onClick={() => setModo("crear")}>No tengo. Quiero una nueva</button>
+        {!practica && <button className="boton secundario" onClick={() => setModo("recuperar")}>📂 Tengo una copia de seguridad de Mi Plata</button>}
+      </>
+    );
+
+  if (modo === "recuperar")
+    return (
+      <>
+        <h1>Recuperar mi billetera</h1>
+        <Recuperar alRecuperar={(d) => alElegir({ direccion: d, billetera: "Mi Plata", creadaAqui: true })} />
+        <button className="boton secundario" onClick={() => setModo("pregunta")}>Volver</button>
       </>
     );
 

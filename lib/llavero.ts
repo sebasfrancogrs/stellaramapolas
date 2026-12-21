@@ -145,3 +145,28 @@ export async function claveParaFirmar(direccionElegida: string, a?: Almacen): Pr
   if ((await direccionDe(secreto)) !== direccionElegida) throw new ErrorFirma("otra", "La clave no corresponde a la billetera elegida. No se firmó nada.");
   return secreto;
 }
+
+/** Copia de seguridad: comprueba que la persona recuerda la contraseña y entrega el sobre cifrado como archivo. */
+export async function crearCopia(contrasena: string, a?: Almacen): Promise<{ nombre: string; contenido: string }> {
+  const sobre = leerSobre(a);
+  if (!sobre) throw new ErrorFirma("sin-clave", "Primero protege tu billetera con una contraseña.");
+  await descifrar(sobre, contrasena); // si la contraseña no abre, no se entrega una copia que luego no serviría
+  return {
+    nombre: `mi-plata-respaldo-PRUEBA-testnet-${sobre.direccion.slice(0, 6)}.json`,
+    contenido: JSON.stringify(sobre, null, 2),
+  };
+}
+
+/** Lee un archivo de respaldo y lo abre con la contraseña, todo en el celular. Comprueba la dirección. */
+export async function abrirRespaldo(texto: string, contrasena: string): Promise<{ direccion: string; secreto: string }> {
+  let json: unknown;
+  try {
+    json = JSON.parse(texto);
+  } catch {
+    throw new ErrorBoveda("formato", "Ese archivo no es una copia de seguridad de Mi Plata.");
+  }
+  const sobre = validarSobre(json);
+  const secreto = await descifrar(sobre, contrasena);
+  if ((await direccionDe(secreto)) !== sobre.direccion) throw new ErrorBoveda("formato", "La copia está dañada: la clave no corresponde a su dirección.");
+  return { direccion: sobre.direccion, secreto };
+}

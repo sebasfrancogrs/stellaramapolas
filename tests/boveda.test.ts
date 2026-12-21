@@ -99,3 +99,39 @@ describe("llavero: bloqueo, identidad y migración", () => {
     await expect(guardarProtegida(Keypair.random().secret(), CONTRASENA, { a })).rejects.toThrow(/otra billetera/);
   });
 });
+
+describe("respaldo y recuperación", () => {
+  beforeEach(() => bloquear());
+
+  it("la copia se recupera en otro celular con la misma dirección; contraseña mala o archivo alterado no", async () => {
+    const { crearCopia, abrirRespaldo } = await import("../lib/llavero");
+    const celular1 = memoria();
+    const kp = Keypair.random();
+    await guardarProtegida(kp.secret(), CONTRASENA, { a: celular1 });
+    await expect(crearCopia("no es la frase correcta", celular1)).rejects.toThrow();
+    const copia = await crearCopia(CONTRASENA, celular1);
+    expect(copia.contenido).not.toContain(kp.secret());
+    expect(copia.contenido).toContain("PRUEBA");
+
+    await expect(abrirRespaldo(copia.contenido, "no es la frase correcta")).rejects.toThrow(/no es correcta/);
+    await expect(abrirRespaldo("hola", CONTRASENA)).rejects.toThrow(/no es una copia/);
+    const alterada = JSON.parse(copia.contenido);
+    alterada.cifrado.datos = alterada.cifrado.datos.replace(/^./, (c: string) => (c === "A" ? "B" : "A"));
+    await expect(abrirRespaldo(JSON.stringify(alterada), CONTRASENA)).rejects.toThrow();
+
+    const abierta = await abrirRespaldo(copia.contenido, CONTRASENA);
+    expect(abierta.direccion).toBe(kp.publicKey());
+    const celular2 = memoria();
+    await guardarProtegida(abierta.secreto, CONTRASENA, { a: celular2 });
+    expect(estadoLlavero(celular2)).toMatchObject({ tipo: "protegida", direccion: kp.publicKey() });
+  });
+
+  it("recuperar sobre otra billetera exige confirmación explícita", async () => {
+    const a = memoria();
+    await guardarProtegida(Keypair.random().secret(), CONTRASENA, { a });
+    const otra = Keypair.random();
+    await expect(guardarProtegida(otra.secret(), CONTRASENA, { a })).rejects.toThrow(/otra billetera/);
+    await guardarProtegida(otra.secret(), CONTRASENA, { a, reemplazar: true });
+    expect(estadoLlavero(a)).toMatchObject({ direccion: otra.publicKey() });
+  });
+});
