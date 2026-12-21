@@ -1,6 +1,6 @@
 // Operaciones de Stellar que solo corren en el servidor (usan la clave de la app). Solo testnet.
 import "server-only";
-import { Keypair, Operation, Memo, TransactionBuilder, Networks, BASE_FEE, rpc, Asset } from "@stellar/stellar-sdk";
+import { Keypair, Operation, Memo, TransactionBuilder, Networks, BASE_FEE, rpc, Asset, StrKey } from "@stellar/stellar-sdk";
 
 const RPC_URL = process.env.STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org";
 const HORIZON_URL = process.env.STELLAR_HORIZON_URL ?? "https://horizon-testnet.stellar.org";
@@ -16,7 +16,7 @@ function cuentaApp(): Keypair {
   return Keypair.fromSecret(secreto);
 }
 
-async function firmarYEnviar(ops: ReturnType<typeof Operation.payment>[], firmantes: Keypair[], memo?: Memo) {
+async function firmarYEnviar(ops: ReturnType<typeof Operation.payment | typeof Operation.createAccount>[], firmantes: Keypair[], memo?: Memo) {
   const app = cuentaApp();
   const cuenta = await server.getAccount(app.publicKey());
   const builder = new TransactionBuilder(cuenta, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET });
@@ -45,19 +45,13 @@ export async function consultarSaldo(direccion: string): Promise<Saldo> {
 }
 
 /**
- * Crea una billetera nueva: la app paga la apertura (XLM mínimo) y en la misma transacción
- * la nueva cuenta acepta USDC. Devuelve la dirección y la clave para guardarla en el celular.
+ * Abre una billetera nueva cuya clave se creó en el celular: la app solo paga la apertura (XLM mínimo).
+ * El servidor recibe únicamente la dirección pública; nunca la clave.
  */
-export async function crearBilletera(): Promise<{ direccion: string; clave: string; hash: string }> {
-  const nueva = Keypair.random();
-  const hash = await firmarYEnviar(
-    [
-      Operation.createAccount({ destination: nueva.publicKey(), startingBalance: "3.5" }),
-      Operation.changeTrust({ asset: USDC, source: nueva.publicKey() }),
-    ],
-    [nueva],
-  );
-  return { direccion: nueva.publicKey(), clave: nueva.secret(), hash };
+export async function abrirCuenta(direccion: string): Promise<string> {
+  if (!StrKey.isValidEd25519PublicKey(direccion)) throw new Error("Dirección inválida");
+  if ((await consultarSaldo(direccion)).existe) throw new Error("La cuenta ya existe");
+  return firmarYEnviar([Operation.createAccount({ destination: direccion, startingBalance: "3.5" })], []);
 }
 
 /** Envía USDC desde la app a la dirección indicada. La app paga la comisión. */

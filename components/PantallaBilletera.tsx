@@ -2,7 +2,10 @@
 import { useState } from "react";
 import { Guia } from "./Guia";
 import { BILLETERAS, esDireccionValida, acortarDireccion } from "@/lib/billeteras";
-import { CLAVE_LOCAL, type Destino } from "@/lib/recorrido";
+import type { Destino } from "@/lib/recorrido";
+import { CrearContrasena } from "./Contrasena";
+import { estadoLlavero, guardarProtegida } from "@/lib/llavero";
+import { nuevaClave, aceptarUsdc } from "@/lib/stellar-cliente";
 
 type Modo = "pregunta" | "tengo" | "crear";
 
@@ -12,6 +15,7 @@ export function PantallaBilletera({ practica, alElegir }: { practica: boolean; a
   const [direccion, setDireccion] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [creada, setCreada] = useState<string | null>(null);
 
   async function usarLaMia() {
     setError("");
@@ -31,20 +35,50 @@ export function PantallaBilletera({ practica, alElegir }: { practica: boolean; a
     alElegir({ direccion: limpia, billetera, creadaAqui: false });
   }
 
-  async function crear() {
-    setError("");
-    const guardada = localStorage.getItem(CLAVE_LOCAL);
-    if (guardada) {
-      const { direccion: d } = JSON.parse(guardada) as { direccion: string };
-      return alElegir({ direccion: d, billetera: "Mi Plata", creadaAqui: true });
+  /** Termina de abrir la billetera en testnet: la app paga la apertura y el celular firma que acepta USDC. */
+  async function abrirEnLaRed(direccion: string) {
+    const saldo = await fetch(`/api/saldo?direccion=${direccion}`).then((r) => r.json());
+    if (saldo.error) throw new Error();
+    if (!saldo.existe) {
+      const res = await fetch("/api/billetera", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ direccion }) }).then((r) => r.json());
+      if (res.error) throw new Error();
     }
-    if (practica) return alElegir({ direccion: "GPRACTICA", billetera: "Mi Plata", creadaAqui: true });
+    if (!saldo.aceptaUsdc) await aceptarUsdc(direccion);
+  }
+
+  async function usarGuardada() {
+    const estado = estadoLlavero();
+    if (estado.tipo === "ninguna") return;
+    alElegir({ direccion: estado.direccion, billetera: "Mi Plata", creadaAqui: true });
+  }
+
+  async function crear(contrasena: string) {
+    setError("");
     setCargando(true);
-    const res = await fetch("/api/billetera", { method: "POST" }).then((r) => r.json()).catch(() => null);
+    try {
+      // 1. La clave nace en este celular. 2. Se guarda solo cifrada (y se comprueba que abre).
+      // 3. Recién entonces se abre la cuenta en la red de pruebas. El servidor solo ve la dirección.
+      const { direccion, secreto } = await nuevaClave();
+      await guardarProtegida(secreto, contrasena);
+      setCreada(direccion);
+      await abrirEnLaRed(direccion);
+      alElegir({ direccion, billetera: "Mi Plata", creadaAqui: true });
+    } catch {
+      setError("Tu billetera quedó guardada y protegida, pero no pudimos terminar de abrirla en la red. Toca «Intentar de nuevo».");
+    }
     setCargando(false);
-    if (!res || res.error) return setError(res?.error ?? "No pudimos crear tu billetera. Intenta de nuevo.");
-    localStorage.setItem(CLAVE_LOCAL, JSON.stringify({ direccion: res.direccion, clave: res.clave }));
-    alElegir({ direccion: res.direccion, billetera: "Mi Plata", creadaAqui: true });
+  }
+
+  async function reintentar() {
+    if (!creada) return;
+    setCargando(true); setError("");
+    try {
+      await abrirEnLaRed(creada);
+      alElegir({ direccion: creada, billetera: "Mi Plata", creadaAqui: true });
+    } catch {
+      setError("Todavía no se pudo. Si tu billetera está bloqueada, entra con tu contraseña desde «Mi seguridad» y vuelve a intentar.");
+    }
+    setCargando(false);
   }
 
   if (modo === "pregunta")
@@ -60,19 +94,39 @@ export function PantallaBilletera({ practica, alElegir }: { practica: boolean; a
       </>
     );
 
-  if (modo === "crear")
+  if (modo === "crear") {
+    const guardada = estadoLlavero();
+    if (practica)
+      return (
+        <>
+          <h1>Tu billetera de práctica</h1>
+          <button className="boton" onClick={() => alElegir({ direccion: "GPRACTICA", billetera: "Mi Plata", creadaAqui: true })}>Usar la billetera de práctica</button>
+        </>
+      );
+    if (guardada.tipo !== "ninguna" && !creada)
+      return (
+        <>
+          <h1>Ya tienes una billetera aquí</h1>
+          <Guia><p>En este celular ya hay una billetera de Mi Plata: <strong>{acortarDireccion(guardada.direccion)}</strong>. Úsala; no hace falta crear otra.</p></Guia>
+          <button className="boton" onClick={usarGuardada}>Usar mi billetera</button>
+          <button className="boton secundario" onClick={() => setModo("pregunta")}>Volver</button>
+        </>
+      );
     return (
       <>
         <h1>Tu billetera nueva</h1>
         <Guia>
-          <p>Te creo una billetera en segundos. No necesitas llenar nada ni aprender palabras raras.</p>
-          <p>Queda guardada <strong>en este celular</strong>. No compartas tu celular desbloqueado con desconocidos.</p>
+          <p>Te creo una billetera en segundos. Su <strong>clave secreta</strong> se crea y se queda <strong>en este celular</strong>, cifrada con una contraseña que tú inventas.</p>
+          <p>Con la contraseña la desbloqueas para enviar o cambiar. Si alguien toma tu celular, sin ella no puede mover tu plata.</p>
         </Guia>
         {error && <p className="error">{error}</p>}
-        <button className="boton" onClick={crear} disabled={cargando}>{cargando ? "Creando…" : "Crear mi billetera"}</button>
-        <button className="boton secundario" onClick={() => setModo("pregunta")}>Volver</button>
+        {creada
+          ? <button className="boton" onClick={reintentar} disabled={cargando}>{cargando ? "Abriendo…" : "Intentar de nuevo"}</button>
+          : <CrearContrasena textoBoton="Crear mi billetera protegida" ocupado={cargando} alListo={crear} />}
+        <button className="boton secundario" onClick={() => setModo("pregunta")} disabled={cargando}>Volver</button>
       </>
     );
+  }
 
   return (
     <>

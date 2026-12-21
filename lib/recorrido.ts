@@ -5,9 +5,7 @@ export type Resultado = { hash: string; usdc: string; pesos: number; trm: number
 
 export type Paso =
   | "inicio" | "billetera" | "hub" | "monto" | "confirmar" | "listo"
-  | "recibir" | "enviar" | "cambiar" | "retiro" | "aprender";
-
-export const CLAVE_LOCAL = "amapolas-billetera";
+  | "recibir" | "enviar" | "cambiar" | "retiro" | "aprender" | "seguridad";
 
 export const explorador = (hash: string) => `https://stellar.expert/explorer/testnet/tx/${hash}`;
 
@@ -21,10 +19,4 @@ export function guardarDestino(d: Destino) {
 export function leerDestino(): Destino | null {
   const texto = localStorage.getItem(CLAVE_DESTINO);
   return texto ? (JSON.parse(texto) as Destino) : null;
-}
-
-/** Clave de la billetera creada en esta app (solo existe si se creó aquí). */
-export function leerClave(): string | null {
-  const texto = localStorage.getItem(CLAVE_LOCAL);
-  return texto ? (JSON.parse(texto) as { clave: string }).clave : null;
 }

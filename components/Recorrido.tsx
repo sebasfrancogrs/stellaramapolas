@@ -11,6 +11,8 @@ import { PantallaEnviar } from "./PantallaEnviar";
 import { PantallaCambiar } from "./PantallaCambiar";
 import { PantallaRetiro } from "./PantallaRetiro";
 import { JuegoAprender } from "./JuegoAprender";
+import { PantallaSeguridad } from "./PantallaSeguridad";
+import { bloquear } from "@/lib/llavero";
 import { moverPractica, SALDO_PRACTICA_INICIAL, type SaldoPractica } from "@/lib/cotizacion";
 import type { Ruta } from "@/lib/ruta";
 import type { RespuestaConfirmar } from "./PantallaConfirmar";
@@ -68,6 +70,7 @@ export function Recorrido() {
   }
 
   function salir() {
+    bloquear();
     setPaso("inicio"); setDestino(null); setPesos(0); setResultado(null); setPractica(false); setSaldoPractica(SALDO_PRACTICA_INICIAL);
   }
 
@@ -94,9 +97,10 @@ export function Recorrido() {
       )}
       {paso === "listo" && resultado && <PantallaListo r={resultado} alSeguir={() => setPaso("hub")} alSalida={() => setPaso("retiro")} />}
       {paso === "recibir" && destino && <PantallaRecibir destino={destino} />}
-      {paso === "enviar" && <PantallaEnviar practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
-      {paso === "cambiar" && destino && <PantallaCambiar destino={destino} practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
+      {paso === "enviar" && destino && <PantallaEnviar destino={destino} alSeguridad={() => setPaso("seguridad")} practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
+      {paso === "cambiar" && destino && <PantallaCambiar destino={destino} alSeguridad={() => setPaso("seguridad")} practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
       {paso === "retiro" && <PantallaRetiro alEnviar={() => setPaso("enviar")} alVolver={() => setPaso("hub")} />}
+      {paso === "seguridad" && destino && <PantallaSeguridad destino={destino} practica={practica} />}
       {paso === "aprender" && <JuegoAprender alVolver={() => setPaso("hub")} />}
       <p className="pie">
         Prueba de concepto · Stellar Builder Day Medellín. El paso desde TuCOP (red Celo) está simulado;

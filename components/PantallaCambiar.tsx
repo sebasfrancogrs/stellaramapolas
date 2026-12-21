@@ -3,21 +3,33 @@ import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
 import { BotonComprobante } from "./Comprobante";
 import { irArriba } from "@/lib/arriba";
-import { SinClave } from "./SinClave";
+import { PuertaFirma } from "./PuertaFirma";
 import { MONEDAS, maximoCambiable, type CodigoMoneda } from "@/lib/monedas";
 import { cotizarCambio, cambiarMoneda } from "@/lib/stellar-cliente";
-import { leerClave, type Destino } from "@/lib/recorrido";
+import { ErrorFirma } from "@/lib/llavero";
+import type { Destino } from "@/lib/recorrido";
 import type { SaldoPractica } from "@/lib/cotizacion";
 
 const formato = (n: string | number) => Number(n).toLocaleString("es-CO", { maximumFractionDigits: 2 });
 
-type Props = { destino: Destino; practica: boolean; saldoPractica: SaldoPractica; alMoverPractica: (c: Partial<SaldoPractica>) => void };
+type Props = { destino: Destino; alSeguridad: () => void; practica: boolean; saldoPractica: SaldoPractica; alMoverPractica: (c: Partial<SaldoPractica>) => void };
 
 // En la práctica se usa un precio fijo de ejemplo: 1 dólar digital = 9 lumens.
 const PRECIO_PRACTICA_XLM_POR_USDC = 9;
 
-export function PantallaCambiar({ destino, practica, saldoPractica, alMoverPractica }: Props) {
-  const [clave, setClave] = useState<string | null>(null);
+export function PantallaCambiar(props: Props) {
+  return (
+    <>
+    <h1>💱 Cambiar de moneda</h1>
+    <PuertaFirma destino={props.destino} practica={props.practica} alSeguridad={props.alSeguridad} accion="cambiar de moneda"
+      pasos={["Abre tu app de billetera.", "Busca «Cambiar» o «Swap».", "Elige de qué moneda a cuál y el monto.", "Mira cuánto recibes antes de confirmar."]}>
+      <FormularioCambiar {...props} />
+    </PuertaFirma>
+    </>
+  );
+}
+
+function FormularioCambiar({ destino, practica, saldoPractica, alMoverPractica }: Props) {
   const [de, setDe] = useState<CodigoMoneda>("USDC");
   const [saldos, setSaldos] = useState<Record<CodigoMoneda, number>>({ USDC: practica ? saldoPractica.usdc : 0, XLM: practica ? saldoPractica.xlm : 0 });
   const [monto, setMonto] = useState("");
@@ -29,19 +41,10 @@ export function PantallaCambiar({ destino, practica, saldoPractica, alMoverPract
   const maximo = maximoCambiable(de, saldos[de]);
 
   useEffect(() => {
-    setClave(leerClave());
     if (practica) return;
     fetch(`/api/saldo?direccion=${destino.direccion}`).then((r) => r.json())
       .then((s) => !s.error && setSaldos({ USDC: Number(s.usdc), XLM: Number(s.xlm) })).catch(() => {});
   }, [destino.direccion, practica]);
-
-  if (!practica && !clave)
-    return (
-      <>
-        <h1>💱 Cambiar de moneda</h1>
-        <SinClave accion="cambiar de moneda" pasos={["Abre tu app de billetera.", "Busca «Cambiar» o «Swap».", "Elige de qué moneda a cuál y el monto.", "Mira cuánto recibes antes de confirmar."]} />
-      </>
-    );
 
   async function cotizar() {
     setError(""); setCotizado(null);
@@ -62,10 +65,10 @@ export function PantallaCambiar({ destino, practica, saldoPractica, alMoverPract
         const recibe = Number(cotizado);
         alMoverPractica(de === "USDC" ? { usdc: -n, xlm: recibe } : { xlm: -n, usdc: Math.floor(recibe * 100) / 100 });
       }
-      setHash(practica ? "practica" : await cambiarMoneda(clave!, de, a, Number(monto.replace(",", ".")).toFixed(7), cotizado!));
+      setHash(practica ? "practica" : await cambiarMoneda(destino.direccion, de, a, Number(monto.replace(",", ".")).toFixed(7), cotizado!));
       irArriba();
-    } catch {
-      setError("No se pudo hacer el cambio. El precio pudo moverse: vuelve a cotizar.");
+    } catch (e) {
+      setError(e instanceof ErrorFirma ? e.message : "No se pudo hacer el cambio. El precio pudo moverse: vuelve a cotizar.");
       setCotizado(null);
     }
     setCargando(false);
@@ -86,7 +89,6 @@ export function PantallaCambiar({ destino, practica, saldoPractica, alMoverPract
 
   return (
     <>
-      <h1>💱 Cambiar de moneda</h1>
       <Guia><p>Puedes tener tu plata en distintas monedas. Antes de cambiar te muestro cuánto recibes.</p></Guia>
       <div className="fila">
         {(["USDC", "XLM"] as CodigoMoneda[]).map((c) => (

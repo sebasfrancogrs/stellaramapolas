@@ -4,6 +4,7 @@ import { Guia } from "./Guia";
 import { formatearPesos, usdcAAPesosSeguro } from "@/lib/pesos";
 import { acortarDireccion } from "@/lib/billeteras";
 import type { Destino, Paso } from "@/lib/recorrido";
+import { usarLlavero } from "./usarLlavero";
 import type { SaldoPractica } from "@/lib/cotizacion";
 
 type Saldo = { usdc: string; xlm: string };
@@ -14,6 +15,7 @@ export function MiBilletera({ destino, practica, saldoPractica, ir }: Props) {
   const [saldoReal, setSaldo] = useState<Saldo | null>(null);
   const saldo: Saldo | null = practica ? { usdc: String(saldoPractica.usdc), xlm: String(saldoPractica.xlm) } : saldoReal;
   const [trm, setTrm] = useState(3445);
+  const [llavero] = usarLlavero();
 
   useEffect(() => {
     fetch("/api/tasa").then((r) => r.json()).then((t) => setTrm(t.trm)).catch(() => {});
@@ -41,6 +43,12 @@ export function MiBilletera({ destino, practica, saldoPractica, ir }: Props) {
       <button className="boton secundario" onClick={() => ir("enviar")}>📤 Enviar a alguien</button>
       <button className="boton secundario" onClick={() => ir("cambiar")}>💱 Cambiar de moneda</button>
       <button className="boton secundario" onClick={() => ir("retiro")}>💵 Sacarla o pasarla a mi banco</button>
+
+      <h2>Cuida tu plata</h2>
+      <button className="boton secundario" onClick={() => ir("seguridad")}>🔒 Mi seguridad</button>
+      {!practica && llavero?.tipo === "sin-proteger" && llavero.direccion === destino.direccion && (
+        <p className="error">⚠️ Tu billetera no está protegida con contraseña. Entra a «Mi seguridad» para protegerla.</p>
+      )}
 
       <h2>Aprende</h2>
       <button className="boton secundario" onClick={() => ir("aprender")}>🎮 Aprende jugando</button>

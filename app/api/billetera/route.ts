@@ -1,11 +1,14 @@
-import { crearBilletera } from "@/lib/stellar-server";
+import { abrirCuenta } from "@/lib/stellar-server";
 
-// Crea una billetera nueva en testnet. La app paga la apertura.
-export async function POST() {
+// Abre en testnet una billetera cuya clave se creó en el celular. La app paga la apertura.
+// Solo recibe la dirección pública: la clave secreta nunca llega al servidor.
+export async function POST(req: Request) {
+  const { direccion } = (await req.json().catch(() => ({}))) as { direccion?: unknown };
+  if (typeof direccion !== "string") return Response.json({ error: "Falta la dirección." }, { status: 400 });
   try {
-    return Response.json(await crearBilletera());
+    return Response.json({ hash: await abrirCuenta(direccion) });
   } catch (e) {
-    console.error("crearBilletera", e);
-    return Response.json({ error: "No pudimos crear tu billetera. Intenta de nuevo." }, { status: 502 });
+    console.error("abrirCuenta", e instanceof Error ? e.message : "error");
+    return Response.json({ error: "No pudimos abrir tu billetera. Intenta de nuevo." }, { status: 502 });
   }
 }

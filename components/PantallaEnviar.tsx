@@ -4,17 +4,29 @@ import { Guia } from "./Guia";
 import { BotonComprobante } from "./Comprobante";
 import { irArriba } from "@/lib/arriba";
 import { NotaDolar } from "./NotaDolar";
-import { SinClave } from "./SinClave";
+import { PuertaFirma } from "./PuertaFirma";
 import { esDireccionValida, acortarDireccion } from "@/lib/billeteras";
 import { formatearPesos, leerMontoPesos, pesosAUsdc } from "@/lib/pesos";
 import { enviarDesdeMiBilletera } from "@/lib/stellar-cliente";
-import { leerClave } from "@/lib/recorrido";
+import { ErrorFirma } from "@/lib/llavero";
+import type { Destino } from "@/lib/recorrido";
 import type { SaldoPractica } from "@/lib/cotizacion";
 
-type Props = { practica: boolean; saldoPractica: SaldoPractica; alMoverPractica: (c: Partial<SaldoPractica>) => void };
+type Props = { destino: Destino; alSeguridad: () => void; practica: boolean; saldoPractica: SaldoPractica; alMoverPractica: (c: Partial<SaldoPractica>) => void };
 
-export function PantallaEnviar({ practica, saldoPractica, alMoverPractica }: Props) {
-  const [clave, setClave] = useState<string | null>(null);
+export function PantallaEnviar(props: Props) {
+  return (
+    <>
+      <h1>📤 Enviar plata</h1>
+      <PuertaFirma destino={props.destino} practica={props.practica} alSeguridad={props.alSeguridad} accion="enviar plata"
+        pasos={["Abre tu app de billetera.", "Toca «Enviar».", "Pega el código de la persona (empieza con G).", "Elige USDC, escribe el monto y revisa antes de confirmar."]}>
+        <FormularioEnviar {...props} />
+      </PuertaFirma>
+    </>
+  );
+}
+
+function FormularioEnviar({ destino, practica, saldoPractica, alMoverPractica }: Props) {
   const [trm, setTrm] = useState(3445);
   const [para, setPara] = useState("");
   const [texto, setTexto] = useState("");
@@ -25,17 +37,8 @@ export function PantallaEnviar({ practica, saldoPractica, alMoverPractica }: Pro
   const pesos = leerMontoPesos(texto);
 
   useEffect(() => {
-    setClave(leerClave());
     fetch("/api/tasa").then((r) => r.json()).then((t) => setTrm(t.trm)).catch(() => {});
   }, []);
-
-  if (!practica && !clave)
-    return (
-      <>
-        <h1>📤 Enviar plata</h1>
-        <SinClave accion="enviar plata" pasos={["Abre tu app de billetera.", "Toca «Enviar».", "Pega el código de la persona (empieza con G).", "Elige USDC, escribe el monto y revisa antes de confirmar."]} />
-      </>
-    );
 
   function revisar() {
     setError("");
@@ -53,11 +56,11 @@ export function PantallaEnviar({ practica, saldoPractica, alMoverPractica }: Pro
         if (Number(usdc) > saldoPractica.usdc) { setError("No te alcanza el saldo de práctica para ese monto."); setEnviando(false); return; }
         alMoverPractica({ usdc: -Number(usdc) });
       }
-      const h = practica ? "practica" : await enviarDesdeMiBilletera(clave!, para.trim(), usdc);
+      const h = practica ? "practica" : await enviarDesdeMiBilletera(destino.direccion, para.trim(), usdc);
       setHash(h);
       irArriba();
-    } catch {
-      setError("No se pudo enviar. Revisa que tengas saldo y que la otra billetera acepte dólares digitales.");
+    } catch (e) {
+      setError(e instanceof ErrorFirma ? e.message : "No se pudo enviar. Revisa que tengas saldo y que la otra billetera acepte dólares digitales.");
     }
     setEnviando(false);
   }
@@ -96,7 +99,6 @@ export function PantallaEnviar({ practica, saldoPractica, alMoverPractica }: Pro
 
   return (
     <>
-      <h1>📤 Enviar plata</h1>
       <Guia><p>Pídele a la persona su <strong>código para recibir</strong> (empieza con G) y pégalo aquí.</p></Guia>
       <input type="text" value={para} onChange={(e) => setPara(e.target.value)} placeholder="Código de la persona: G…" aria-label="Código de la persona" autoComplete="off" spellCheck={false} />
       <input inputMode="numeric" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="¿Cuánto? ej. 5.000" aria-label="Monto en pesos" style={{ marginTop: 12 }} />
