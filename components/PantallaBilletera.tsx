@@ -1,4 +1,5 @@
 "use client";
+import { QueSignifica } from "./QueSignifica";
 import { useState } from "react";
 import { Guia } from "./Guia";
 import { BILLETERAS, esDireccionValida, acortarDireccion } from "@/lib/billeteras";
@@ -88,7 +89,7 @@ export function PantallaBilletera({ practica, alElegir }: { practica: boolean; a
         <h1>¿Dónde quieres recibir tu plata?</h1>
         <Guia>
           <p>Una <strong>billetera</strong> es como un bolsillo en el celular para guardar tu plata digital.</p>
-          <p>¿Ya tienes una?</p>
+          <p>¿Ya tienes una? <QueSignifica t="billetera" /></p>
         </Guia>
         <button className="boton" onClick={() => setModo("tengo")}>Sí, ya tengo una</button>
         <button className="boton secundario" onClick={() => setModo("crear")}>No tengo. Quiero una nueva</button>

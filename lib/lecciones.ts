@@ -1,4 +1,4 @@
-// Lecciones cortas del juego "Aprende jugando": pedir, enviar, cambiar y cuidarse de estafas.
+// Lecciones cortas del módulo "Aprende con Ama": pedir, enviar, cambiar y cuidarse de estafas.
 import { MENSAJES } from "./estafas";
 
 export type Tema = "pedir" | "enviar" | "cambiar" | "estafas";

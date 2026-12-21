@@ -1,4 +1,5 @@
 "use client";
+import { QueSignifica } from "./QueSignifica";
 import { useState } from "react";
 import { Guia } from "./Guia";
 import { CrearContrasena, Desbloquear } from "./Contrasena";
@@ -32,7 +33,7 @@ export function PantallaSeguridad({ destino, practica, alRecuperar }: Props) {
     <>
       <h1>🔒 Mi seguridad</h1>
       <Guia>
-        <p>Hay tres cosas distintas. No las confundas:</p>
+        <p>Hay tres cosas distintas. No las confundas: <QueSignifica t="clave" /></p>
         <ul style={{ paddingLeft: 20, margin: "6px 0" }}>
           <li><strong>Código para recibir (dirección pública):</strong> como tu número de cuenta. Lo puedes compartir para que te paguen.</li>
           <li><strong>Clave secreta (clave privada):</strong> la que firma y mueve tu plata. Quien la tenga, manda en tu billetera. <strong>¡NUNCA la compartas!</strong> Mi Plata la guarda cifrada en este celular y no te la muestra.</li>

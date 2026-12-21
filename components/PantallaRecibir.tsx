@@ -1,4 +1,5 @@
 "use client";
+import { QueSignifica } from "./QueSignifica";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Guia } from "./Guia";
@@ -42,7 +43,7 @@ export function PantallaRecibir({ destino }: { destino: Destino }) {
     <>
       <h1>📥 Recibir plata</h1>
       <Guia>
-        <p>Muéstrale este QR a quien te va a pagar, o compártele tu código.</p>
+        <p>Muéstrale este QR a quien te va a pagar, o compártele tu código. <QueSignifica t="direccion" /></p>
         <p>Tu código es como tu <strong>número de cuenta</strong>: se puede compartir. Tu <strong>clave</strong>, <strong>¡NUNCA!</strong></p>
       </Guia>
       {valido ? (

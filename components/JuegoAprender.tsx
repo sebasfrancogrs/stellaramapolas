@@ -2,13 +2,14 @@
 import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
 import { InsigniaDorada } from "./InsigniaDorada";
+import { OrganizaTuPlata } from "./OrganizaTuPlata";
 import { irArriba } from "@/lib/arriba";
 import {
   TEMAS, preguntasDe, esCorrecta, responder, puntosDe, debeMostrarCorrecta, puedeSeguir,
   ESTADO_INICIAL, PUNTOS_MAXIMOS_POR_PREGUNTA, type Tema, type EstadoPregunta,
 } from "@/lib/lecciones";
 
-// Aprende jugando: el orden de las opciones se mezcla para que no sea siempre la primera.
+// Aprende con Ama: el orden de las opciones se mezcla para que no sea siempre la primera.
 function mezclar(n: number, semilla: number): number[] {
   const orden = Array.from({ length: n }, (_, i) => i);
   return orden.sort((a, b) => ((a * 7 + semilla) % n) - ((b * 7 + semilla) % n));
@@ -20,6 +21,7 @@ const maximoDe = (t: Tema) => preguntasDe(t).length * PUNTOS_MAXIMOS_POR_PREGUNT
 
 export function JuegoAprender({ alVolver }: { alVolver: () => void }) {
   const [tema, setTema] = useState<Tema | null>(null);
+  const [presupuesto, setPresupuesto] = useState(false);
   const [i, setI] = useState(0);
   const [estado, setEstado] = useState<EstadoPregunta>(ESTADO_INICIAL);
   const [puntosTema, setPuntosTema] = useState(0);
@@ -47,13 +49,23 @@ export function JuegoAprender({ alVolver }: { alVolver: () => void }) {
   // Insignia dorada: los 4 temas jugados con todos los puntos.
   const perfecto = temas.every((t) => puntajes[t] === maximoDe(t));
 
+  if (presupuesto) return <OrganizaTuPlata alVolver={() => { setPresupuesto(false); irArriba(); }} />;
+
   if (!tema)
     return (
       <>
-        <h1>Aprende jugando</h1>
+        <h1>🌺 Aprende con Ama</h1>
         <Guia>
-          <p>Elige un tema. Si aciertas a la primera ganas 3 puntos; a la segunda, 2.</p>
-          <p>Si te equivocas, te explico por qué y tienes otra oportunidad.</p>
+          <p>Un taller corto para manejar tu plata con confianza. Vas a tu ritmo: no hay tiempo límite.</p>
+        </Guia>
+        <h2>Practica con tu presupuesto</h2>
+        <button className="boton" onClick={() => { setPresupuesto(true); irArriba(); }}>
+          🧺 Organiza tu plata
+          <span className="subtitulo-boton">Reparte $100.000 de mentiras entre mercado, servicios, transporte y ahorro</span>
+        </button>
+        <h2>Preguntas de la vida diaria</h2>
+        <Guia>
+          <p>Si aciertas a la primera sumas 3 puntos; a la segunda, 2. Si no aciertas, te explico por qué y lo intentas otra vez.</p>
         </Guia>
         {perfecto ? <InsigniaDorada /> : <p className="tarjeta" style={{ textAlign: "center" }}><strong>Tus puntos: {total} de {totalMaximo}</strong></p>}
         {!perfecto && <p className="chico" style={{ textAlign: "center" }}>Con todos los puntos ganas la insignia dorada de Stellar.</p>}

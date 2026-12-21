@@ -1,4 +1,5 @@
 "use client";
+import { QueSignifica } from "./QueSignifica";
 import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
 import { BotonComprobante } from "./Comprobante";
@@ -87,7 +88,7 @@ function FormularioEnviar({ destino, practica, saldoPractica, alMoverPractica }:
           <p><strong>A:</strong> {acortarDireccion(para.trim())}</p>
           <p><strong>Salen de tu billetera:</strong> {pesosAUsdc(pesos!, trm)} dólares digitales (USDC)</p>
           <p className="chico">Los pesos son aproximados: dólar a {formatearPesos(trm)} (TRM de hoy).</p>
-          <p><strong>Comisión de la red:</strong> unos 0,00001 lumens (XLM), menos de 1 peso colombiano.</p>
+          <p><strong>Comisión de la red:</strong> unos 0,00001 lumens (XLM), menos de 1 peso colombiano. <QueSignifica t="comision" /></p>
           <p className="chico">{practica ? "En la práctica no se cobra nada." : "La pagas tú, con una parte muy pequeña de tus lumens, no con tus dólares digitales."}</p>
         </div>
         <Guia><p>Un envío <strong>no se puede devolver</strong>. ¿Es la persona correcta?</p></Guia>

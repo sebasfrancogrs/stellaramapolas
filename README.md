@@ -28,7 +28,9 @@ Todo parte de **Mi billetera**, que muestra el saldo en pesos.
 
 **Billetera para todas:** puede usar la que ya tiene (Varial, Meru o Decaf) o crear una nueva en segundos, sin frases de 12 palabras.
 
-**Aprende jugando:** lecciones cortas sobre pedir, enviar y cambiar plata, y un juego de «¿real o estafa?».
+**Aprende con Ama:** actividad «Organiza tu plata» (reparte $100.000 ficticios entre mercado, servicios, transporte y ahorro, con orientación de Ama) y preguntas cortas sobre pedir, enviar, cambiar y reconocer estafas. Botón «¿Qué significa?» junto a los términos técnicos.
+
+**Mi seguridad (prueba de concepto, sin auditoría):** la clave de una billetera nueva se crea en el celular y se guarda solo cifrada con Web Crypto (AES-GCM 256, llave PBKDF2-HMAC-SHA256 de 600 000 iteraciones, valores de OWASP). Bloqueo manual y automático a los 5 minutos; bloqueada no firma. Antes de firmar se comprueba que la clave corresponde a la billetera elegida. Copia de seguridad cifrada (archivo `mi-plata-respaldo` v1, solo testnet) y recuperación en otro navegador. El servidor nunca recibe la clave ni la contraseña.
 
 ## El reto del Track 1: de COPm (Celo) a Stellar
 

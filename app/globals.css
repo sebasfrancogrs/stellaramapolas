@@ -66,3 +66,9 @@ input:focus { border-color: var(--rosa); outline: none; }
 .boton.incorrecta { background: #b71c1c; border-color: #b71c1c; color: #fff; }
 .boton.correcta:disabled, .boton.incorrecta:disabled { opacity: 1; cursor: default; }
 .insignia-dorada { text-align: center; background: linear-gradient(160deg, #fffbe6, #fff1b8); border: 3px solid #d4a017; border-radius: 18px; padding: 16px; margin: 14px 0; }
+.que-significa { background: #fff; border: 2px solid var(--rosa); color: var(--rosa-oscuro); border-radius: 999px; padding: 4px 10px; font-size: 0.85rem; font-weight: 700; margin-left: 6px; cursor: pointer; vertical-align: middle; min-height: 32px; }
+.que-significa:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+.fila-presupuesto { display: flex; align-items: center; gap: 8px; }
+.fila-presupuesto .boton { width: 56px; min-width: 56px; margin: 0; padding: 10px 0; font-size: 1.5rem; }
+.barra { height: 14px; background: #eee; border-radius: 999px; overflow: hidden; margin: 6px 0; }
+.barra > div { height: 100%; background: var(--verde); transition: width .2s; }

@@ -1,4 +1,5 @@
 "use client";
+import { QueSignifica } from "./QueSignifica";
 import { useEffect, useState } from "react";
 import { PantallaInicio } from "./PantallaInicio";
 import { PantallaBilletera } from "./PantallaBilletera";
@@ -81,7 +82,7 @@ export function Recorrido() {
       {/* Siempre visible: esta prueba de concepto nunca usa dinero real. */}
       {practica
         ? <div className="franja-practica">🎓 Modo práctica: aquí no se mueve plata real</div>
-        : <div className="franja-pruebas">🧪 Red de pruebas (Testnet): sin dinero real</div>}
+        : <div className="franja-pruebas">🧪 Red de pruebas (Testnet): sin dinero real <QueSignifica t="testnet" /></div>}
       {paso !== "inicio" && (
         <nav className="navegacion" aria-label="Navegación">
           {enBilletera && <button onClick={() => setPaso("hub")} className="boton-nav">← Mi billetera</button>}
@@ -93,7 +94,7 @@ export function Recorrido() {
       {paso === "hub" && destino && <MiBilletera destino={destino} practica={practica} saldoPractica={saldoPractica} ir={setPaso} />}
       {paso === "monto" && <PantallaMonto alElegir={(p) => { setPesos(p); setPaso("confirmar"); }} />}
       {paso === "confirmar" && destino && (
-        <PantallaConfirmar pesos={pesos} destino={destino} alConfirmar={traerDesdeTuCop} alCambiar={() => setPaso("monto")} />
+        <PantallaConfirmar practica={practica} pesos={pesos} destino={destino} alConfirmar={traerDesdeTuCop} alCambiar={() => setPaso("monto")} />
       )}
       {paso === "listo" && resultado && <PantallaListo r={resultado} alSeguir={() => setPaso("hub")} alSalida={() => setPaso("retiro")} />}
       {paso === "recibir" && destino && <PantallaRecibir destino={destino} />}
@@ -103,8 +104,10 @@ export function Recorrido() {
       {paso === "seguridad" && destino && <PantallaSeguridad destino={destino} practica={practica} alRecuperar={(d) => elegirBilletera({ direccion: d, billetera: "Mi Plata", creadaAqui: true })} />}
       {paso === "aprender" && <JuegoAprender alVolver={() => setPaso("hub")} />}
       <p className="pie">
-        Prueba de concepto · Stellar Builder Day Medellín. El paso desde TuCOP (red Celo) está simulado;
-        lo demás ocurre de verdad en la red de pruebas de Stellar, sin plata real.
+        Prueba de concepto · Stellar Builder Day Medellín. El paso desde TuCOP (red Celo) está simulado.{" "}
+        {practica
+          ? "En el modo práctica todo es simulado: no se envía nada a Stellar."
+          : "Lo demás se ejecuta en la red de pruebas de Stellar (Testnet), sin plata real. Mi Plata no está conectada con servicios financieros reales."}
       </p>
     </main>
   );

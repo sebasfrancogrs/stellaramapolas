@@ -1,4 +1,5 @@
 "use client";
+import { QueSignifica } from "./QueSignifica";
 import { useEffect, useState } from "react";
 import { Guia } from "./Guia";
 import { formatearPesos, usdcAAPesosSeguro } from "@/lib/pesos";
@@ -29,7 +30,7 @@ export function MiBilletera({ destino, practica, saldoPractica, ir }: Props) {
         <p className="chico">{destino.billetera}{destino.direccion.length === 56 ? ` · ${acortarDireccion(destino.direccion)}` : ""}</p>
         <p style={{ margin: 0 }}>Tienes</p>
         <p className="monto-grande">{saldo ? `≈ ${formatearPesos(usdcAAPesosSeguro(saldo.usdc, trm))}` : "…"}</p>
-        {saldo && <p><strong>{Number(saldo.usdc).toFixed(2)} dólares digitales (USDC)</strong> · {Number(saldo.xlm).toFixed(2)} lumens (XLM)</p>}
+        {saldo && <p><strong>{Number(saldo.usdc).toFixed(2)} dólares digitales (USDC)</strong> · {Number(saldo.xlm).toFixed(2)} lumens (XLM) <QueSignifica t="usdc" /></p>}
         {saldo && <p className="chico">Los pesos son aproximados: dólar a {formatearPesos(trm)} (TRM de hoy). Cambian cada día.</p>}
       </div>
 
@@ -51,7 +52,7 @@ export function MiBilletera({ destino, practica, saldoPractica, ir }: Props) {
       )}
 
       <h2>Aprende</h2>
-      <button className="boton secundario" onClick={() => ir("aprender")}>🎮 Aprende jugando</button>
+      <button className="boton secundario" onClick={() => ir("aprender")}>🌺 Aprende con Ama</button>
       <Guia><p>Toca lo que necesites. Si te pierdes, siempre puedes volver aquí con «← Mi billetera».</p></Guia>
     </>
   );
