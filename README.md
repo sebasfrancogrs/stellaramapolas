@@ -9,6 +9,7 @@ Es una **prueba de concepto** (PoC) creada en el **Stellar Builder Day Medellín
 | 📱 Aplicación publicada | **https://stellar.sefraur.dpdns.org** (se puede instalar en el celular) |
 | 🎬 Video de demostración | ⏳ **Pendiente**: se enlazará aquí cuando esté alojado |
 | 📜 Guion de la demostración | [docs/guion-demo.md](docs/guion-demo.md) |
+| 🔬 Validación Celo → Stellar | [Ruta cotizada por LI.FI, sin ejecución de fondos](docs/validacion-celo-stellar.md) |
 | 🧭 Retos oficiales | [Stellar Builder Day V1](https://github.com/devlabx3/StellarBuilderDayMedV1) |
 
 ## El problema
@@ -96,7 +97,7 @@ flowchart LR
   UI -. "solo recibe su dirección pública" .-> W
 ```
 
-- **No existe un puente operativo entre Celo y Stellar en esta app.** Mi Plata entrega USDC de pruebas desde su propia reserva, al precio cotizado con Mento, como lo haría una casa de cambio.
+- **No existe un puente operativo entre Celo y Stellar en esta app.** LI.FI ya cotiza una ruta en la red principal ([validación experimental](docs/validacion-celo-stellar.md)), pero no la hemos ejecutado ni está conectada a la app. Mi Plata entrega USDC de pruebas desde su propia reserva, al precio cotizado con Mento, como lo haría una casa de cambio.
 - El servidor firma solo con la cuenta de la app (pagos desde la reserva y apertura de cuentas). Las operaciones de la persona las firma su celular.
 - Pila: Next.js 16, React 19, TypeScript, `@stellar/stellar-sdk` 17, Vitest. Desplegada en un servidor propio con Coolify.
 
@@ -107,7 +108,8 @@ flowchart LR
 | Uniswap v3, COPm/USDC en Celo | Los pools existen pero **no tienen liquidez** |
 | Mento, COPm → USDm en Celo (red principal) | El par existe; ese día **no cotizaba** («no valid median»: el oráculo no tenía datos frescos). La app lo consulta primero cada vez |
 | Mento en **Celo Sepolia** (red de pruebas) | **Cotiza**: 20.000 COPm ≈ 5,78 dólares |
-| Puente Celo → Stellar | CCTP de Circle incluye Stellar pero no Celo. Allbridge documenta soporte para Celo y Stellar, pero **no hemos validado una ruta operativa** compatible con los activos y montos de este prototipo |
+| Puente Celo → Stellar | CCTP de Circle incluye Stellar pero no Celo. Allbridge documenta soporte para Celo y Stellar, pero no lo validamos |
+| **LI.FI (20 de diciembre, 22:35)** | **Cotiza una ruta completa** COPm (Celo) → USDC de Circle (Stellar), vía OpenOcean y Layerswap: 20.000 COPm → unos 5,75 USDC, comisiones de unos 0,06 USD. **Solo cotización, sin ejecutar.** Ver [validación experimental](docs/validacion-celo-stellar.md) |
 
 ## Evidencias verificables
 
@@ -146,7 +148,7 @@ Estas pruebas las hizo a mano el propietario; no son pruebas automatizadas:
 ## Limitaciones
 
 - **No maneja dinero real.** Todo ocurre en la red de pruebas de Stellar (Testnet).
-- **El tramo desde Celo está simulado.** No hay puente operativo validado entre Celo y Stellar; la app no lee ni firma en TuCOP.
+- **El tramo desde Celo está simulado.** Existe una ruta cotizada por LI.FI, pero no ejecutada; la app no la usa y no lee ni firma en TuCOP.
 - **No hay una integración operativa de retiro de efectivo.** Mi Plata solo orienta hacia servicios existentes.
 - **Las cotizaciones son referencias, no precios garantizados.** Un servicio real puede dar otro precio.
 - **Los servicios externos pueden cobrar comisiones.** En la app, la comisión de la red la paga Mi Plata o es de unos 0,00001 XLM.

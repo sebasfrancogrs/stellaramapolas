@@ -38,7 +38,7 @@
   2. Muestra la confirmación: «Vas a recibir: X dólares digitales (USDC)», «Tú pagas de comisión: $ 0» y los 3 pasos (Mento real, paso de Celo **simulado**, llegada a Stellar **en Testnet**).
   3. Toca «Sí, enviar» → pantalla «¡Listo!».
   4. Toca «Ver el comprobante» y luego «Verlo también en el explorador público». Muestra en Stellar Expert: **Successful**, el monto en USDC y la comisión.
-- **Voz:** «Traigo diez mil pesos desde TuCOP. Antes de mover nada, Mi Plata muestra el precio de referencia de Mento, el emisor del peso digital, y dice con honestidad qué es real y qué es simulado: el paso de Celo a Stellar lo simulamos, porque no hemos validado un puente operativo. La llegada a Stellar sí es real, en la red de pruebas. Aquí está el comprobante: cualquiera lo puede verificar en el explorador de Stellar.»
+- **Voz:** «Traigo diez mil pesos desde TuCOP. Antes de mover nada, Mi Plata muestra el precio de referencia de Mento, el emisor del peso digital, y dice con honestidad qué es real y qué es simulado: el paso de Celo a Stellar lo simulamos. Hoy un agregador, LI.FI, ya cotiza una ruta real de COPm a USDC en Stellar, pero todavía no la hemos ejecutado. La llegada a Stellar sí es real, en la red de pruebas. Aquí está el comprobante: cualquiera lo puede verificar en el explorador de Stellar.»
 - **Resultado esperado:** el mismo monto de USDC en la confirmación, en «¡Listo!» y en el explorador.
 - **Evidencia para el jurado:** el hash de la transacción en Stellar Expert Testnet.
 
@@ -71,7 +71,7 @@
 ### 7 · Alcance, limitaciones y visión — 04:15 a 04:45
 - **Pantalla:** el README en GitHub (sección «Limitaciones») o Mi billetera.
 - **Acción:** desplázate despacio por «Limitaciones».
-- **Voz:** «Esto es una prueba de concepto: no maneja dinero real, el tramo desde Celo está simulado, no hay retiro integrado y la seguridad no está auditada. Lo siguiente es validarlo con las mujeres de Amapolas, conectar un puente real cuando exista una ruta comprobada y llevar Mi Plata a otras comunidades.»
+- **Voz:** «Esto es una prueba de concepto: no maneja dinero real, el tramo desde Celo está simulado, no hay retiro integrado y la seguridad no está auditada. Lo siguiente es validarlo con las mujeres de Amapolas, ejecutar y probar la ruta que ya cotiza LI.FI y llevar Mi Plata a otras comunidades.»
 - **Resultado esperado:** cierre con la URL **stellar.sefraur.dpdns.org** visible.
 
 ## Frases de apoyo
@@ -82,4 +82,4 @@
 - **¿Dónde queda la clave?** En el celular, cifrada con la contraseña de la persona (AES-GCM y PBKDF2 con Web Crypto). El servidor solo conoce la dirección pública.
 - **¿Quién paga las comisiones?** Al traer desde TuCOP, Mi Plata; al enviar o cambiar, la persona, con unos 0,00001 XLM. Servicios externos pueden cobrar las suyas.
 - **¿Por qué Stellar?** Pagos en segundos, comisiones mínimas, USDC nativo y servicios de efectivo como MoneyGram, a los que hoy se llega desde billeteras como Decaf o Meru (Mi Plata no está integrada con ellos).
-- **¿Y el puente de Celo?** No hemos validado una ruta operativa; la app actúa como casa de cambio con reserva propia de pruebas, aislada en un solo archivo para reemplazarla cuando exista una ruta comprobada.
+- **¿Y el puente de Celo?** LI.FI cotiza hoy COPm (Celo) → USDC (Stellar) vía OpenOcean y Layerswap: 20.000 COPm → unos 5,75 USDC (`docs/validacion-celo-stellar.md`). Es solo una cotización, sin ejecutar. La app sigue usando su reserva de pruebas, aislada en un solo archivo para cambiarla por esa ruta cuando se pruebe.
