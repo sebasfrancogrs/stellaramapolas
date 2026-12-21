@@ -109,7 +109,7 @@ flowchart LR
 | Mento, COPm → USDm en Celo (red principal) | El par existe; ese día **no cotizaba** («no valid median»: el oráculo no tenía datos frescos). La app lo consulta primero cada vez |
 | Mento en **Celo Sepolia** (red de pruebas) | **Cotiza**: 20.000 COPm ≈ 5,78 dólares |
 | Puente Celo → Stellar | CCTP de Circle incluye Stellar pero no Celo. Allbridge documenta soporte para Celo y Stellar, pero no lo validamos |
-| **LI.FI (20 de diciembre, 22:35)** | **Cotiza una ruta completa** COPm (Celo) → USDC de Circle (Stellar), vía OpenOcean y Layerswap: 20.000 COPm → unos 5,75 USDC, comisiones de unos 0,06 USD. **Solo cotización, sin ejecutar.** Ver [validación experimental](docs/validacion-celo-stellar.md) |
+| **LI.FI (20 de diciembre, 22:35)** | **Cotiza una ruta completa** COPm (Celo) → USDC de Circle (Stellar), vía OpenOcean y Layerswap: 20.000 COPm → unos 5,75 USDC estimados (mínimo reportado por el proveedor: 5,41 USDC), comisiones de unos 0,06 USD. **Cotización externa en la red principal, sin ejecutar ni garantizada.** Ver [validación experimental](docs/validacion-celo-stellar.md) |
 
 ## Evidencias verificables
 

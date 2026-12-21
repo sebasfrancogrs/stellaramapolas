@@ -10,7 +10,7 @@
 
 | Categoría | ¿Se obtuvo? |
 |---|---|
-| A. Ruta completa cotizada por un proveedor | ✅ **Sí**: LI.FI cotizó COPm (Celo) → USDC (Stellar) para 5.000, 10.000 y 20.000 COPm |
+| A. Ruta completa cotizada por un proveedor (red principal) | ✅ **Sí**: LI.FI cotizó COPm (Celo) → USDC (Stellar) para 5.000, 10.000 y 20.000 COPm |
 | B. Cotizaciones parciales independientes | No fue necesario armarlas |
 | C. Ruta hipotética no validada | — |
 | D. Transferencia realmente ejecutada | ❌ **No**: no se movió ningún fondo |
@@ -28,15 +28,19 @@ Una cotización no prueba que la transferencia se complete: falta ejecutarla con
 
 No es el USDC de testnet (`GBBD47IF…`) que usa la aplicación.
 
-## Consultas de ruta (`POST https://li.quest/v1/advanced/routes`, deslizamiento máximo 3 %)
+## Consultas de ruta (`POST https://li.quest/v1/advanced/routes`, parámetro `slippage: 0.03`)
 
-| COPm consultados | Valor de origen (LI.FI) | Recepción estimada | Recepción mínima | Comisiones | Gas | Tiempo estimado | Camino |
+Respuestas originales de la API, sin datos sensibles (la consulta no incluye billeteras; la dirección `0x1231DEB6…4EaE` que aparece es el contrato de LI.FI): [`docs/evidencias/lifi/`](evidencias/lifi/), consulta del 2026-12-21 03:36:00–03:36:02 UTC (22:36 hora de Colombia).
+
+| COPm consultados | Valor de origen (LI.FI) | Recepción estimada | Mínimo reportado por el proveedor | Comisiones | Gas | Tiempo estimado | Camino |
 |---|---|---|---|---|---|---|---|
 | 5.000 | 1,47 USD | **1,413 USDC** | 1,330 USDC | LI.FI 0,0037 USD · Layerswap 0,0356 USD | 0,0022 USD | 15 s | COPm → CELO (OpenOcean) → USDC en Stellar (Layerswap) |
 | 10.000 | 2,94 USD | **2,859 USDC** | 2,690 USDC | LI.FI 0,0073 USD · Layerswap 0,0359 USD | 0,0023 USD | 10 s | COPm → USDC en Celo (OpenOcean) → USDC en Stellar (Layerswap) |
 | 20.000 | 5,87 USD | **5,748 USDC** | 5,408 USDC | LI.FI 0,0147 USD · Layerswap 0,0416 USD | 0,0023 USD | 10 s | COPm → USDC en Celo (OpenOcean) → USDC en Stellar (Layerswap) |
 
-- La recepción mínima depende del deslizamiento del 3 % que fijamos en la consulta.
+- **Por qué el mínimo está un 5,9 % por debajo del estimado (verificado en las respuestas):** el 3 % se aplica **a cada paso** de cambio, no a la ruta completa. Cada respuesta trae dos pasos con `slippage` 0,03 y un mínimo igual al 97 % de su estimado: el cambio en Celo (OpenOcean) y el paso a Stellar (Layerswap). Compuestos dan 0,97 × 0,97 = 0,9409, es decir, 5,91 % menos en los tres montos (con 5.000 COPm, el 5,87 % sale de redondear las cifras a tres decimales). Por ejemplo, con 20.000 COPm: 57.482.040 × 0,9409 ≈ 54.084.841 unidades (5,408 USDC), igual al `toAmountMin` reportado.
+- Antes de esos pasos, LI.FI cobra su comisión en COPm (`feeCollection`): de 20.000 COPm entran 19.950 al cambio.
+- Ninguna cifra está garantizada: son estimaciones del proveedor en ese momento.
 - Para comparar, la app entrega en la red de pruebas unos 5,79 USDC por $20.000 con el precio de Mento; LI.FI estima 5,75 USDC.
 
 ### Rutas que el proveedor descartó o no pudo cotizar (mismas en los tres montos)
@@ -57,6 +61,15 @@ No es el USDC de testnet (`GBBD47IF…`) que usa la aplicación.
   - los requisitos de la cuenta de destino (en Stellar necesita aceptar USDC);
   - si TuCOP permite firmar estas operaciones.
 - **No hay versión en la red de pruebas:** esta ruta es solo de la red principal. LI.FI tiene «Stellar Testnet» (`1201081091099711`), pero no consultamos una ruta de pruebas desde Celo.
+
+## Qué es cada cosa
+
+| Qué | Dónde ocurre | Estado |
+|---|---|---|
+| Cotización de LI.FI, COPm → USDC | Red principal de Celo y Stellar | Solo cotización externa: **no se ejecutó** |
+| «Traer desde TuCOP» en la app | Tramo de Celo | **Simulado**: la app entrega USDC de su reserva de pruebas |
+| Pagos, envíos y cambios en la app | Stellar **Testnet** | **Reales** en la red de pruebas, sin dinero real |
+| Retiro a efectivo o banco | Servicios externos | **No integrado**: solo orientación |
 
 ## Lo que no se hizo (y por qué)
 
