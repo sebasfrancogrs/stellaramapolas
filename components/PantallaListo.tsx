@@ -7,7 +7,7 @@ import type { Resultado } from "@/lib/recorrido";
 
 const dolares = (usdc: string) => Number(usdc).toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export function PantallaListo({ r, alSeguir }: { r: Resultado; alSeguir: () => void }) {
+export function PantallaListo({ r, alSeguir, alSalida }: { r: Resultado; alSeguir: () => void; alSalida: () => void }) {
   // Con la TRM de hoy, igual que «Mi billetera», para que el equivalente en pesos coincida en ambas pantallas.
   const [trm, setTrm] = useState<number | null>(null);
   useEffect(() => { fetch("/api/tasa").then((x) => x.json()).then((t) => setTrm(t.trm)).catch(() => {}); }, []);
@@ -34,7 +34,8 @@ export function PantallaListo({ r, alSeguir }: { r: Resultado; alSeguir: () => v
         <BotonComprobante hash={r.hash} pagaComision="app" />
       )}
       <Guia><p>¡Lo hiciste muy bien! En tu billetera puedes ver tu saldo, enviar, cambiar o sacar tu plata.</p></Guia>
-      <button className="boton" onClick={alSeguir}>Ir a mi billetera</button>
+      <button className="boton" onClick={alSalida}>¿Cómo necesitas tu plata?</button>
+      <button className="boton secundario" onClick={alSeguir}>Ir a mi billetera</button>
     </>
   );
 }

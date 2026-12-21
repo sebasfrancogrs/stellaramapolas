@@ -40,7 +40,7 @@ export function MiBilletera({ destino, practica, saldoPractica, ir }: Props) {
       <h2>¿Qué puedes hacer con ella?</h2>
       <button className="boton secundario" onClick={() => ir("enviar")}>📤 Enviar a alguien</button>
       <button className="boton secundario" onClick={() => ir("cambiar")}>💱 Cambiar de moneda</button>
-      <button className="boton secundario" onClick={() => ir("retiro")}>💵 Sacar en efectivo</button>
+      <button className="boton secundario" onClick={() => ir("retiro")}>💵 Sacarla o pasarla a mi banco</button>
 
       <h2>Aprende</h2>
       <button className="boton secundario" onClick={() => ir("aprender")}>🎮 Aprende jugando</button>

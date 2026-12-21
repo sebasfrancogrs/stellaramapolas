@@ -24,7 +24,7 @@ Todo parte de **Mi billetera**, que muestra el saldo en pesos.
 **¿Qué puede hacer con ella?**
 - Enviar a otra persona, siempre con confirmación.
 - Cambiar entre dólares digitales (USDC) y lumens (XLM), viendo antes cuánto recibe.
-- Sacar en efectivo: guía para MoneyGram (por ejemplo, Oro Express).
+- «¿Cómo necesitas tu plata?»: efectivo, cuenta bancaria o Bre-B, u otra billetera. Explica alternativas documentadas (Decaf, Meru, MoneyGram) con sus fuentes y dice cuándo se continúa en otra app. Mi Plata no ejecuta retiros.
 
 **Billetera para todas:** puede usar la que ya tiene (Varial, Meru o Decaf) o crear una nueva en segundos, sin frases de 12 palabras.
 

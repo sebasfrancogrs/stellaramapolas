@@ -92,11 +92,11 @@ export function Recorrido() {
       {paso === "confirmar" && destino && (
         <PantallaConfirmar pesos={pesos} destino={destino} alConfirmar={traerDesdeTuCop} alCambiar={() => setPaso("monto")} />
       )}
-      {paso === "listo" && resultado && <PantallaListo r={resultado} alSeguir={() => setPaso("hub")} />}
+      {paso === "listo" && resultado && <PantallaListo r={resultado} alSeguir={() => setPaso("hub")} alSalida={() => setPaso("retiro")} />}
       {paso === "recibir" && destino && <PantallaRecibir destino={destino} />}
       {paso === "enviar" && <PantallaEnviar practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
       {paso === "cambiar" && destino && <PantallaCambiar destino={destino} practica={practica} saldoPractica={saldoPractica} alMoverPractica={(c) => setSaldoPractica((s) => moverPractica(s, c))} />}
-      {paso === "retiro" && <PantallaRetiro alSeguir={() => setPaso("aprender")} />}
+      {paso === "retiro" && <PantallaRetiro alEnviar={() => setPaso("enviar")} alVolver={() => setPaso("hub")} />}
       {paso === "aprender" && <JuegoAprender alVolver={() => setPaso("hub")} />}
       <p className="pie">
         Prueba de concepto · Stellar Builder Day Medellín. El paso desde TuCOP (red Celo) está simulado;

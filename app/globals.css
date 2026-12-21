@@ -46,6 +46,7 @@ input:focus { border-color: var(--rosa); outline: none; }
 .franja-pruebas { background: #e8eaf6; color: #1a237e; text-align: center; padding: 6px; font-weight: 700; font-size: 0.95rem; border-radius: 12px; }
 .franja-practica { background: var(--practica); color: #fff; text-align: center; padding: 8px; font-weight: 700; border-radius: 12px; }
 .pie { font-size: 0.85rem; color: var(--gris); text-align: center; margin-top: 28px; }
+.insignia.insignia-verde { background: #e3f4e8; border-color: var(--verde); }
 .insignia { display: inline-block; background: var(--amarillo); border: 2px solid #e0b000; border-radius: 999px; padding: 6px 14px; font-weight: 700; }
 /* Botones de navegación (Mi billetera, Salir, Otros temas): grandes y fáciles de tocar. */
 .navegacion { display: flex; gap: 10px; justify-content: space-between; margin: 8px 0; }
@@ -58,7 +59,8 @@ input:focus { border-color: var(--rosa); outline: none; }
 /* Marco del comprobante: queda sobre la página y no se sale de la pantalla. */
 .fondo-marco { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 50; }
 .marco { background: var(--crema); width: 100%; max-width: 456px; max-height: calc(100dvh - 24px); overflow-y: auto; border-radius: 20px; padding: 18px 16px; border: 4px solid var(--rosa); }
-.marco .insignia { margin: 6px 0; }
+.marco .insignia-verde { background: #e3f4e8; border-color: var(--verde); }
+.insignia { margin: 6px 0; }
 /* Respuestas del juego: verde si es correcta, rojo si no. */
 .boton.correcta { background: var(--verde); border-color: var(--verde); color: #fff; }
 .boton.incorrecta { background: #b71c1c; border-color: #b71c1c; color: #fff; }
