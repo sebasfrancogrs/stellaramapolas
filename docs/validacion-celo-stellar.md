@@ -73,6 +73,6 @@ Respuestas originales de la API, sin datos sensibles (la consulta no incluye bil
 
 ## Lo que no se hizo (y por qué)
 
-- **No se agregó una pantalla en la aplicación** con «Consultar cuánto podría recibir». Se priorizó la entrega y la grabación del video, sin tocar la versión publicada.
+- **No se agregó una pantalla en la aplicación** con «Consultar cuánto podría recibir». Se priorizó la entrega, sin tocar la versión publicada.
 - **Allbridge Core no se consultó.** LI.FI ya devolvió una ruta completa y el tiempo estaba acotado.
 - **Fuera del alcance:** ejecutar el puente con fondos, manejar dinero real e integrar la firma de TuCOP.

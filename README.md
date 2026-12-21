@@ -7,8 +7,6 @@ Es una **prueba de concepto** (PoC) creada en el **Stellar Builder Day Medellín
 | | |
 |---|---|
 | 📱 Aplicación publicada | **https://stellar.sefraur.dpdns.org** (se puede instalar en el celular) |
-| 🎬 Video de demostración | ⏳ **Pendiente**: se enlazará aquí cuando esté alojado |
-| 📜 Guion de la demostración | [docs/guion-demo.md](docs/guion-demo.md) |
 | 🔬 Validación Celo → Stellar | [Ruta cotizada por LI.FI, sin ejecución de fondos](docs/validacion-celo-stellar.md) |
 | 🧭 Retos oficiales | [Stellar Builder Day V1](https://github.com/devlabx3/StellarBuilderDayMedV1) |
 
